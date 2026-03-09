@@ -1,0 +1,10 @@
+
+<form th:action="@{/productos}" method="get" th:fragment="search-form" class="search-form">
+    
+    <div th:replace="fragments/search-bar :: search-bar"></div>
+    
+    <div th:replace="fragments/drop-down-mult :: drop-down-mult(${categorias}, 'categorias')"></div>
+    
+    <div th:replace="fragments/drop-down-mult :: drop-down-mult(${marcas}, 'marcas')"></div>
+    
+</form>

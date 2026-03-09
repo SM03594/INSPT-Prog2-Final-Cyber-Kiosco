@@ -1,0 +1,11 @@
+
+<div th:fragment="drop-down-mult(opciones, campo)" class="drop-down-mult">
+    
+    <select th:field="*{__${campo}__}" multiple>
+        <option th:each="opcion : ${opciones}"
+                th:value="${opcion.id}"
+                th:text="${opcion.nombre}">
+        </option>
+    </select>
+    
+</div>

@@ -202,6 +202,10 @@ nav a:hover {
     background-color: var(--gris-claro);
 }
 
+/*
+    search-form
+*/
+
 .search-bar {
     display: flex;
     flex-direction: row;
@@ -209,10 +213,29 @@ nav a:hover {
     align-content: center;
     max-width: 250px;
     margin-bottom: 1rem;
+    height: 35px;
 }
 
-.search-bar{
+.search-form{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-content: center;
+    margin-bottom: 2rem;
+}
+
+.drop-down-mult, .search-bar {
+    margin-right: 1rem;
+}
+
+.drop-down-mult {
+    display: flex;
     height: 35px;
+}
+
+option {
+    font-size: 1.5rem;
+    width: 10rem;
 }
 
 .search-bar input {

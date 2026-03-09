@@ -8,6 +8,7 @@ import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
 import com.cyberkiosco.cyberkiosco_springboot.service.CategoriaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.MarcaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.ProductoService;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -36,9 +37,13 @@ public class ProductosController {
     public String verSeccionProductos(Model model,
             @PageableDefault(size = 9, sort = "id", 
             direction = Sort.Direction.ASC) Pageable pageable,
-            @RequestParam(required = false) String nombre) { 
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) Double idCategoria,
+            @RequestParam(required = false) Double idMarca) { 
         
         Page<Producto> paginaProductos;
+        List categorias = categoriaService.obtenerTodos();
+        List marcas = marcaService.obtenerTodos();
         
         if((nombre == null) || (nombre.trim().isBlank())) { //si no hay nombre de producto para busqueda
             paginaProductos = productoService.obtenerTodosLosProductos(pageable);
@@ -46,7 +51,9 @@ public class ProductosController {
             paginaProductos = productoService.obetenerProductosQueContinienen(nombre, pageable);
         }
         
-        model.addAttribute("paginaProductos", paginaProductos);        
+        model.addAttribute("paginaProductos", paginaProductos); 
+        model.addAttribute("categorias" ,categorias);
+        model.addAttribute("marcas" ,marcas);
         
         // Mantiene el texto en la barra
         model.addAttribute("nombre", nombre);
