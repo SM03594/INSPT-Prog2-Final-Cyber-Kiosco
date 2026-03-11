@@ -1,7 +1,11 @@
 package com.cyberkiosco.cyberkiosco_springboot.service;
 
 import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
+import com.cyberkiosco.cyberkiosco_springboot.repository.ProductoRepository;
+import static com.cyberkiosco.cyberkiosco_springboot.repository.ProductoRepository.specNombre;
 import java.util.ArrayList;
+import java.util.HashSet;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
@@ -209,6 +213,128 @@ class ProductoServiceTest {
         Long totalDespues = productoService.contarProductos();
         
         assertEquals(2L, totalDespues - totalAntes);
+    }
+    
+    
+    @Test
+    void testBusquedaProdFiltroSoloNombre() {
+        ProdFiltro pf = new ProdFiltro();
+        String nombre = "papa";
+        
+        List<Producto> productosNombre = productoService.obetenerProductosQueContinienen(nombre);
+        
+        pf.setNombre(nombre);
+        
+        List<Producto> prods = productoService.findByProdFiltro(pf);
+        
+        assertEquals(prods.size(), productosNombre.size());
+    }
+    
+    @Test
+    void testBusquedaProdFiltroNombreYidCategoria() {
+        String nombre = "JUGO";
+        ArrayList<Long> idCategorias = new ArrayList<>();
+
+        idCategorias.add(2L);
+
+        
+        ProdFiltro pf = new ProdFiltro();
+        pf.setNombre(nombre);
+        pf.setCategorias(idCategorias);
+        
+        List<Producto> prods = productoService.findByProdFiltro(pf);
+
+        
+        List<Producto> productosNombre = productoService.obetenerProductosQueContinienen(nombre);
+        ArrayList<Producto> prodsDeCategorias = new ArrayList<>();
+        HashSet<Producto> setProds = new HashSet<>();
+        
+        
+        for(Long id : idCategorias) {
+            prodsDeCategorias.addAll(productoService.obtenerProductosPorCategoria_Id(id));
+        }
+        
+        setProds.addAll(productosNombre);
+        setProds.retainAll(prodsDeCategorias);
+        
+        assertEquals(prods.size(), setProds.size());
+    }
+    
+    
+    @Test
+    void testBusquedaProdFiltroIdCategoria() {
+        ProdFiltro pf = new ProdFiltro();
+        ArrayList<Long> idCategorias = new ArrayList<>();
+        ArrayList<Producto> prodsDeCategorias = new ArrayList<>();
+        
+        idCategorias.add(2L);
+        
+        pf.setCategorias(idCategorias);
+        
+        List<Producto> prods = productoService.findByProdFiltro(pf);
+        
+        for(Long id : idCategorias) {
+            prodsDeCategorias.addAll(productoService.obtenerProductosPorCategoria_Id(id));
+        }
+        
+        
+        assertEquals(prods.size(), prodsDeCategorias.size());
+    }
+    
+    
+    @Test
+    void testBusquedaProdFiltroidMarcaYidCategoria() {
+        ProdFiltro pf = new ProdFiltro();
+        ArrayList<Long> idMarcas = new ArrayList<>();
+        ArrayList<Long> idCategorias = new ArrayList<>();
+        
+        ArrayList<Producto> prodsDeMarcas = new ArrayList<>();
+        ArrayList<Producto> prodsDeCategorias = new ArrayList<>();
+        HashSet<Producto> setProds = new HashSet<>();
+        
+        idMarcas.add(2L);
+        idMarcas.add(1L);
+        
+        idCategorias.add(1L);
+        
+        pf.setMarcas(idMarcas);
+        pf.setCategorias(idCategorias);
+        
+        List<Producto> prods = productoService.findByProdFiltro(pf);
+        
+        for(Long id : idMarcas) {
+            prodsDeMarcas.addAll(productoService.obtenerProductosPorMarca_Id(id));
+        }
+        
+        for(Long id : idCategorias) {
+            prodsDeCategorias.addAll(productoService.obtenerProductosPorCategoria_Id(id));
+        }
+        
+        setProds.addAll(prodsDeMarcas);
+        setProds.retainAll(prodsDeCategorias);
+        
+        assertEquals(prods.size(), setProds.size());
+    }
+    
+    
+    @Test
+    void testBusquedaProdFiltroidMarca() {
+        ProdFiltro pf = new ProdFiltro();
+        ArrayList<Long> idMarcas = new ArrayList<>();
+        ArrayList<Producto> prodsDeMarcas = new ArrayList<>();
+        
+        idMarcas.add(2L);
+        idMarcas.add(1L);
+        
+        pf.setMarcas(idMarcas);
+        
+        List<Producto> prods = productoService.findByProdFiltro(pf);
+        
+        for(Long id : idMarcas) {
+            prodsDeMarcas.addAll(productoService.obtenerProductosPorMarca_Id(id));
+        }
+        
+        assertEquals(prods.size(), prodsDeMarcas.size());
     }
     
 }

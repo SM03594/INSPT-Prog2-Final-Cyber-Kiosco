@@ -4,6 +4,7 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Categoria;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Marca;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.Validacion;
 import com.cyberkiosco.cyberkiosco_springboot.repository.ProductoRepository;
 import java.util.List;
@@ -12,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 
@@ -75,8 +77,17 @@ public class ProductoService {
     public Page<Producto> obtenerProductosPorMarca(Marca marca, Pageable pageable){
         return this.productoRepository.findByMarca(marca, pageable);
     }
+    
+    public List<Producto> obtenerProductosPorMarca(Marca marca){
+        return this.productoRepository.findByMarca(marca);
+    }
+    
     public Page<Producto> obtenerProductosPorCategoria(Categoria categoria, Pageable pageable){
         return this.productoRepository.findByCategoria(categoria, pageable);
+    }
+    
+    public List<Producto> obtenerProductosPorCategoria(Categoria categoria){
+        return this.productoRepository.findByCategoria(categoria);
     }
 
     public List<Producto> obetenerProductosQueContinienen(String nombre){
@@ -98,6 +109,11 @@ public class ProductoService {
         return this.obtenerProductosPorMarca(marca, pageable);
     }
     
+    public List<Producto> obtenerProductosPorMarca_Id(Long id_marca) {
+        Marca marca = marcaService.encontrarPorId(id_marca);
+        return this.obtenerProductosPorMarca(marca);
+    }
+    
     public Page<Producto> obtenerProductosPorCategoria(Categoria categoria, int page, int size) {
         Validacion.validarNotNull(categoria, "Categoria");
         Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
@@ -108,5 +124,41 @@ public class ProductoService {
         Categoria categoria = categoriaService.encontrarPorId(id_categoria);
         Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
         return productoRepository.findByCategoria(categoria,pageable);
+    }
+    
+    public List<Producto> obtenerProductosPorCategoria_Id(Long id_categoria) {
+        Categoria categoria = categoriaService.encontrarPorId(id_categoria);
+        return this.obtenerProductosPorCategoria(categoria);
+    }
+    
+    
+    public Page<Producto> findByProdFiltro(ProdFiltro filtro, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
+        Specification specProdFiltro;
+        Page<Producto> resultado;
+        
+        if(filtro != null) {
+            specProdFiltro = ProductoRepository.specProdFiltro(filtro);
+            resultado = productoRepository.findAll(specProdFiltro, pageable);
+        } else {
+            resultado = this.obtenerTodosLosProductos(pageable);
+        }
+        
+        return resultado;
+    }
+    
+    
+    public List<Producto> findByProdFiltro(ProdFiltro filtro) {
+        Specification specProdFiltro;
+        List<Producto> resultado;
+        
+        if(filtro != null) {
+            specProdFiltro = ProductoRepository.specProdFiltro(filtro);
+            resultado = productoRepository.findAll(specProdFiltro);
+        } else {
+            resultado = this.obtenerTodosLosProductos();
+        }
+        
+        return resultado;
     }
 }
