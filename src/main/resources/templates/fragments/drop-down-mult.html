@@ -11,7 +11,8 @@
         
         <label th:each="opcion : ${opciones}">
             
-            <input th:value="${opcion.id}" 
+            <input th:value="${opcion.id}"
+                   th:field="*{__${campo}__}"
                    type="checkbox" 
                    onchange="updateSelected(this)">
             

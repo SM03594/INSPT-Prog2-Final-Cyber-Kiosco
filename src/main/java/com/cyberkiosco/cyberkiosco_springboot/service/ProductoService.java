@@ -131,9 +131,12 @@ public class ProductoService {
         return this.obtenerProductosPorCategoria(categoria);
     }
     
-    
     public Page<Producto> findByProdFiltro(ProdFiltro filtro, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id"));
+        return findByProdFiltro(filtro, pageable);
+    }
+    
+    public Page<Producto> findByProdFiltro(ProdFiltro filtro, Pageable pageable) {
         Specification specProdFiltro;
         Page<Producto> resultado;
         
@@ -146,7 +149,6 @@ public class ProductoService {
         
         return resultado;
     }
-    
     
     public List<Producto> findByProdFiltro(ProdFiltro filtro) {
         Specification specProdFiltro;

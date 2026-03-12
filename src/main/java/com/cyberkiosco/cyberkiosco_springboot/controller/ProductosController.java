@@ -5,6 +5,7 @@ package com.cyberkiosco.cyberkiosco_springboot.controller;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Categoria;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Marca;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
 import com.cyberkiosco.cyberkiosco_springboot.service.CategoriaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.MarcaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.ProductoService;
@@ -17,11 +18,15 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.ui.Model;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttributes;
 
 
 @Controller
+@SessionAttributes("prodFiltro")
 public class ProductosController {
     
     @Autowired
@@ -33,33 +38,47 @@ public class ProductosController {
     @Autowired
     private CategoriaService categoriaService;
     
+    @ModelAttribute("prodFiltro")
+    public ProdFiltro crearFiltro() {
+        return new ProdFiltro();
+    }
+    
+    
     @GetMapping("/productos") // significa: Este metodo del controlador debe ejecutarse cuando alguien haga una petición GET a esta URL
     public String verSeccionProductos(Model model,
             @PageableDefault(size = 9, sort = "id", 
             direction = Sort.Direction.ASC) Pageable pageable,
-            @RequestParam(required = false) String nombre,
-            @RequestParam(required = false) Double idCategoria,
-            @RequestParam(required = false) Double idMarca) { 
+            @ModelAttribute("prodFiltro") ProdFiltro prodFiltro
+            ) { 
         
         Page<Producto> paginaProductos;
-        List categorias = categoriaService.obtenerTodos();
-        List marcas = marcaService.obtenerTodos();
         
-        if((nombre == null) || (nombre.trim().isBlank())) { //si no hay nombre de producto para busqueda
+        List categoriasTodas = categoriaService.obtenerTodos();
+        List marcasTodas = marcaService.obtenerTodos();
+        
+        if(prodFiltro.estaVacio()) { //si no hay filtro de productos para busqueda
             paginaProductos = productoService.obtenerTodosLosProductos(pageable);
         } else {
-            paginaProductos = productoService.obetenerProductosQueContinienen(nombre, pageable);
+            paginaProductos = productoService.findByProdFiltro(prodFiltro, pageable);
         }
         
-        model.addAttribute("paginaProductos", paginaProductos); 
-        model.addAttribute("categorias" ,categorias);
-        model.addAttribute("marcas" ,marcas);
+        // para que se usen en los drop-down-mult
+        model.addAttribute("categoriasTodas" ,categoriasTodas);
+        model.addAttribute("marcasTodas" ,marcasTodas);
         
-        // Mantiene el texto en la barra
-        model.addAttribute("nombre", nombre);
+        model.addAttribute("paginaProductos", paginaProductos);
+        model.addAttribute("prodFiltro", prodFiltro);
         
         return "index";
     }
+   
+    
+    @PostMapping("/productos/filtro")
+    public String enviarFiltroProductos(
+            @ModelAttribute("prodFiltro") ProdFiltro prodFiltro) {
+        return "redirect:/productos";
+    }
+    
 
     @GetMapping("/productos_por_marca")
     public String getProductosPorMarca(Model model, @PageableDefault(size = 9, sort = "id", 
@@ -77,6 +96,7 @@ public class ProductosController {
         return redireccion;
     }
 
+    
     @GetMapping("/productos_por_categoria")
     public String getProductosPorCategoria(Model model, @PageableDefault(size = 9, sort = "id", 
     direction = Sort.Direction.ASC) Pageable pageable, @RequestParam Long idcategoria) {
@@ -108,5 +128,6 @@ public class ProductosController {
 
         return redireccion;
     }
+     
 }
 

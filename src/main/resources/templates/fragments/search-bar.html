@@ -1,7 +1,12 @@
 
 
 <div th:fragment="search-bar" class="search-bar">
-    <input type="text" name="nombre" placeholder="Buscar producto..." />
+    <input 
+        type="text" 
+        name="nombre" 
+        placeholder="Buscar producto..."
+        th:field="*{nombre}"/>
+    
     <button type="submit" class="boton-busqueda">
         <img src="images/iconos/lupa.png" alt="icono boton busqueda">
     </button>

@@ -13,4 +13,12 @@ public class ProdFiltro {
     private List<Long> categorias;
     private List<Long> marcas;
     
+    public boolean estaVacio() {
+        boolean nombreVacio = (this.nombre == null) || this.nombre.isBlank();
+        boolean categoriasVacio = (this.categorias == null) || this.categorias.isEmpty();
+        boolean marcasVacio = (this.marcas == null) || this.marcas.isEmpty();
+        
+        return nombreVacio && categoriasVacio && marcasVacio;
+    }
+    
 }
