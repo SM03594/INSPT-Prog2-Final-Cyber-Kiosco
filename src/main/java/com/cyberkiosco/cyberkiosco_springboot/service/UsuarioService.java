@@ -4,6 +4,7 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Rol;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.Validacion;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.MailYaRegistadoException;
 import com.cyberkiosco.cyberkiosco_springboot.repository.UsuarioRepository;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,21 +16,29 @@ public class UsuarioService {
     @Autowired
     private UsuarioRepository usuarioRepository;
     
+    @Autowired
+    private RolService rolService;
+    
+    
     public List<Usuario> obtenerTodos() {
         return usuarioRepository.findAll();
     }
+    
     
     public Usuario encontrarPorId(long id) {
         return usuarioRepository.findById(id).orElse(null);
     }
     
+    
     public boolean existePorId(long id) {
         return usuarioRepository.existsById(id);
     }
     
+    
     public void guardar(Usuario usuario) {
         usuarioRepository.save(usuario); //guarda y actualiza si ya existe
     }
+    
     
     public void eliminarPorId(long id) {
         usuarioRepository.deleteById(id);
@@ -39,13 +48,16 @@ public class UsuarioService {
         return usuarioRepository.count();
     }
     
+    
     public List<Usuario> obtenerUsuariosPorRol_id(Long rol_id) {
         return usuarioRepository.findByRol_Id(rol_id);
     }
     
+    
     public List<Usuario> obtenerUsuariosPorRol(Rol rol) {
         return this.obtenerUsuariosPorRol_id(rol.getId());
     }
+    
     
     public Usuario obtenerPorMailYPassword(String email, String password) {
         
@@ -53,6 +65,57 @@ public class UsuarioService {
         Validacion.validarString(password, "password");
         
         return usuarioRepository.findByMailIgnoreCaseAndPassword(email, password);
+    }
+    
+    
+    public List<Usuario> obtenerUsuariosPorMail(String mail) {
+        return usuarioRepository.findByMail(mail);
+    }
+    
+    
+    public boolean mailRepetido (String mail) {
+        boolean repetido = true;
+        
+        List<Usuario> usuariosMismoMail = this.obtenerUsuariosPorMail(mail);
+        
+        if(usuariosMismoMail.isEmpty()) {
+            repetido = false;
+        }
+        
+        return repetido;
+    }
+    
+    
+    public boolean mailRepetido (Usuario usr) {
+        return this.mailRepetido(usr.getMail());
+    }
+    
+    
+    public void crearUsuario(String nombre, String apellido, String mail, String password, Rol rol) {
+        Usuario usr = new Usuario();
+        
+        usr.setNombre(nombre);
+        usr.setApellido(apellido);
+        usr.setMail(mail);
+        usr.setPassword(password);
+        usr.setRol(rol);
+        
+        if(this.mailRepetido(mail)) {
+            throw new MailYaRegistadoException(mail);
+        }
+        
+        this.guardar(usr);
+    }
+    
+    
+    public void crearUsuario(String nombre, String apellido, String mail, String password, Long idRol) {
+        Rol rol = rolService.encontrarPorId(idRol);
+        
+        if(rol == null) {
+            throw new IllegalArgumentException("No existe rol con id: " + idRol);
+        }
+        
+        this.crearUsuario(nombre, apellido, mail, password, rol);
     }
     
 }

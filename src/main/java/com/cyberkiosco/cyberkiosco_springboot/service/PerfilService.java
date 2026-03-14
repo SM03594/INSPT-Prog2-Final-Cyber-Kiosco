@@ -3,7 +3,6 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 
 import com.cyberkiosco.cyberkiosco_springboot.entity.Perfil;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
-import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.Validacion;
 import com.cyberkiosco.cyberkiosco_springboot.repository.PerfilRepository;
 import java.util.List;
 import java.util.Optional;
@@ -19,29 +18,31 @@ public class PerfilService {
     @Autowired
     private UsuarioService usuarioService;
     
+    
     public List<Perfil> obtenerTodos() {
         return perfilRepository.findAll();
     }
+    
     
     public Perfil encontrarPorId(long id) {
         return perfilRepository.findById(id).orElse(null);
     }
     
+    
     public boolean existePorId(long id) {
         return perfilRepository.existsById(id);
     }
     
-    public void guardar(Perfil perfil) {
-        perfilRepository.save(perfil); //guarda y actualiza si ya existe
-    }
     
     public void eliminarPorId(long id) {
         perfilRepository.deleteById(id);
     }
     
+    
     public long contar() {
         return perfilRepository.count();
     }
+    
     
     public Perfil encontrarPorId_usuario(long id_usuario) {
         Usuario usr = usuarioService.encontrarPorId(id_usuario);
@@ -53,6 +54,7 @@ public class PerfilService {
         return encontrarPorUsuario(usr);
     }
     
+    
     public Perfil encontrarPorUsuario(Usuario usr) {
         Optional perfil = perfilRepository.findByUsuario(usr);
         
@@ -61,6 +63,26 @@ public class PerfilService {
         }
 
         return (Perfil) perfil.get();
+    }
+    
+    
+    public void guardar(Perfil perfil) {
+        perfilRepository.save(perfil);
+    }
+    
+    
+    public void guardar(Usuario usr, String nombre, String foto) {
+        Perfil perfil = new Perfil();
+        perfil.setUsuario(usr);
+        perfil.setNombre(nombre);
+        perfil.setFoto(foto);
+            
+        this.guardar(perfil);
+    }
+    
+    
+    public void guardar(Usuario usr, String nombre) {
+        this.guardar(usr, nombre, null);
     }
     
     

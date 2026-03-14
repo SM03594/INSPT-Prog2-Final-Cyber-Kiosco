@@ -57,7 +57,7 @@ CREATE TABLE `rol` (
 CREATE TABLE `perfil` (
 	`id_perfil` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
 	`nombre_perfil` VARCHAR(255) NOT NULL,
-	`foto` VARCHAR(255) NOT NULL,
+	`foto` VARCHAR(255),
 	`id_usuario` INTEGER NOT NULL UNIQUE,
 	PRIMARY KEY(`id_perfil`)
 );

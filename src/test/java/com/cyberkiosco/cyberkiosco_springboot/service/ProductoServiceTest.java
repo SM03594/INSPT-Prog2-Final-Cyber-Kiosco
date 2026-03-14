@@ -2,8 +2,6 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 
 import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
-import com.cyberkiosco.cyberkiosco_springboot.repository.ProductoRepository;
-import static com.cyberkiosco.cyberkiosco_springboot.repository.ProductoRepository.specNombre;
 import java.util.ArrayList;
 import java.util.HashSet;
 import static org.junit.jupiter.api.Assertions.*;

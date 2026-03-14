@@ -1,13 +1,16 @@
 
 package com.cyberkiosco.cyberkiosco_springboot.service;
 
+import com.cyberkiosco.cyberkiosco_springboot.entity.Rol;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.MailYaRegistadoException;
 import java.util.ArrayList;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -155,5 +158,47 @@ public class UsuarioServiceTest {
         assertEquals(usr1, usuarioService.encontrarPorId(1L)); //se encontro al admin
         assertNull(usr2);
     }
+    
+    
+    @Test
+    void testCrearUsr() {
+        String nombre, apellido, mail, password;
+        Long idRol;
+        Usuario usr;
+        
+        nombre = "Pedro";
+        apellido = "Matinez";
+        mail = "pedroMartinez@email.com";
+        password = "pedro123";
+        idRol = 1L;
+        
+        this.usuarioService.crearUsuario(nombre, apellido, mail, password, idRol);
+        
+        assertEquals(this.usuarioService.obtenerUsuariosPorMail(mail).size(), 1);
+        
+        usr = this.usuarioService.obtenerUsuariosPorMail(mail).getFirst();
+        
+        assertEquals(usr.getPassword(), password);
+        
+    }
+    
+    
+    @Test
+    void testCrearUsrConMailYaRegistrado() {
+        String nombre, apellido, mail, password;
+        Long idRol;
+        
+        nombre = "Pedro";
+        apellido = "Matinez";
+        mail = "admin@example.com";
+        password = "pedro123";
+        idRol = 1L;
+        
+        assertThrows(MailYaRegistadoException.class,
+                () -> { this.usuarioService.crearUsuario(nombre, apellido, mail, password, idRol);}
+        );
+        
+    }
+    
     
 }
