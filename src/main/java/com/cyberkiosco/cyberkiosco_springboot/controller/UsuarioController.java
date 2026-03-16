@@ -2,8 +2,10 @@
 package com.cyberkiosco.cyberkiosco_springboot.controller;
 
 
+import com.cyberkiosco.cyberkiosco_springboot.entity.Perfil;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.MailYaRegistadoException;
+import com.cyberkiosco.cyberkiosco_springboot.service.PerfilService;
 import com.cyberkiosco.cyberkiosco_springboot.service.UsuarioService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,9 @@ public class UsuarioController {
     
     @Autowired
     UsuarioService usrService;
+    
+    @Autowired
+    PerfilService perfilService;
     
     
     @PostMapping("/usuario/login/credenciales")
@@ -72,10 +77,12 @@ public class UsuarioController {
     @PostMapping("/usuario/registrar/envioDatos")
     public String registrarUsuario (
             @ModelAttribute("usrNuevo") Usuario usrNuevo,
+            @RequestParam String nombrePerfil,
             HttpSession sesion
         )  {
         String redireccion = "redirect:/usuario/registrar";
         Usuario usr;
+        Perfil perfil;
         
         try {
             usr = usrService.crearUsuarioConsumidor(
@@ -84,6 +91,11 @@ public class UsuarioController {
                 usrNuevo.getMail(), 
                 usrNuevo.getPassword()
             );
+            
+            perfil = perfilService.crearPerfil(usr, nombrePerfil);
+            
+            usrService.guardar(usr);
+            perfilService.guardar(perfil);
             
             sesion.setAttribute("usrLogueado", usr);
             redireccion = "redirect:/productos";

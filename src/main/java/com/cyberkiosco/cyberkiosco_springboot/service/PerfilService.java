@@ -66,18 +66,28 @@ public class PerfilService {
     }
     
     
+    public Perfil crearPerfil(Usuario usr, String nombre, String foto) {
+        Perfil perfil = new Perfil();
+        perfil.setUsuario(usr);
+        perfil.setNombre(nombre);
+        perfil.setFoto(foto);
+            
+        return perfil;
+    }
+    
+    
+    public Perfil crearPerfil(Usuario usr, String nombre) {
+        return this.crearPerfil(usr, nombre, null);
+    }
+    
+    
     public void guardar(Perfil perfil) {
         perfilRepository.save(perfil);
     }
     
     
     public void guardar(Usuario usr, String nombre, String foto) {
-        Perfil perfil = new Perfil();
-        perfil.setUsuario(usr);
-        perfil.setNombre(nombre);
-        perfil.setFoto(foto);
-            
-        this.guardar(perfil);
+        this.guardar(this.crearPerfil(usr, nombre, foto));
     }
     
     

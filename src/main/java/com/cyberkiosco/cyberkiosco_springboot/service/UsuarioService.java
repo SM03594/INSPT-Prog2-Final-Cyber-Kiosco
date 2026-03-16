@@ -104,7 +104,6 @@ public class UsuarioService {
             throw new MailYaRegistadoException(mail);
         }
         
-        this.guardar(usr);
         return usr;
     }
     

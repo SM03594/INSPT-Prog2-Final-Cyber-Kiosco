@@ -164,7 +164,7 @@ public class UsuarioServiceTest {
     void testCrearUsr() {
         String nombre, apellido, mail, password;
         Long idRol;
-        Usuario usr;
+        Usuario usr1, usr2;
         
         nombre = "Pedro";
         apellido = "Matinez";
@@ -172,13 +172,14 @@ public class UsuarioServiceTest {
         password = "pedro123";
         idRol = 1L;
         
-        this.usuarioService.crearUsuario(nombre, apellido, mail, password, idRol);
+        usr1 = this.usuarioService.crearUsuario(nombre, apellido, mail, password, idRol);
+        this.usuarioService.guardar(usr1);
         
         assertEquals(this.usuarioService.obtenerUsuariosPorMail(mail).size(), 1);
         
-        usr = this.usuarioService.obtenerUsuariosPorMail(mail).getFirst();
+        usr2 = this.usuarioService.obtenerUsuariosPorMail(mail).getFirst();
         
-        assertEquals(usr.getPassword(), password);
+        assertEquals(usr2, usr1);
         
     }
     

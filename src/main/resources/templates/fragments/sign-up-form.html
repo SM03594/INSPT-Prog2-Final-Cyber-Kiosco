@@ -10,7 +10,7 @@
         <input type="text"
                name="nombre"
                th:field="*{nombre}"
-               minlength="5"
+               minlength="2"
                maxlength="255"
                required
             >
@@ -21,7 +21,17 @@
         <input type="text"
                name="apellido"
                th:field="*{apellido}"
-               minlength="5"
+               minlength="2"
+               maxlength="255"
+               required
+            >
+    </div>
+    
+    <div class="login-input-container">
+        <label for="nombre">Nombre Perfil</label>
+        <input type="text"
+               name="nombrePerfil"
+               minlength="2"
                maxlength="255"
                required
             >
