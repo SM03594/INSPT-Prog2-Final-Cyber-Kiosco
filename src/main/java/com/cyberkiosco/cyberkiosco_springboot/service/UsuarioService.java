@@ -91,7 +91,7 @@ public class UsuarioService {
     }
     
     
-    public void crearUsuario(String nombre, String apellido, String mail, String password, Rol rol) {
+    public Usuario crearUsuario(String nombre, String apellido, String mail, String password, Rol rol) {
         Usuario usr = new Usuario();
         
         usr.setNombre(nombre);
@@ -105,17 +105,23 @@ public class UsuarioService {
         }
         
         this.guardar(usr);
+        return usr;
     }
     
     
-    public void crearUsuario(String nombre, String apellido, String mail, String password, Long idRol) {
+    public Usuario crearUsuario(String nombre, String apellido, String mail, String password, Long idRol) {
         Rol rol = rolService.encontrarPorId(idRol);
         
         if(rol == null) {
             throw new IllegalArgumentException("No existe rol con id: " + idRol);
         }
         
-        this.crearUsuario(nombre, apellido, mail, password, rol);
+        return this.crearUsuario(nombre, apellido, mail, password, rol);
+    }
+    
+    public Usuario crearUsuarioConsumidor(String nombre, String apellido, String mail, String password) {
+        Long idRolUsuarioConsumidor = 2L;
+        return this.crearUsuario(nombre, apellido, mail, password, idRolUsuarioConsumidor);
     }
     
 }

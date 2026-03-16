@@ -1,0 +1,54 @@
+<form th:fragment="sign-up-form"
+    th:action="@{/usuario/registrar/envioDatos}"
+    th:object="${usrNuevo}"
+    method="post"
+    class="login-form sign-up-form"
+    >
+
+    <div class="login-input-container">
+        <label for="nombre">Nombre</label>
+        <input type="text"
+               name="nombre"
+               th:field="*{nombre}"
+               minlength="5"
+               maxlength="255"
+               required
+            >
+    </div>
+    
+    <div class="login-input-container">
+        <label for="apellido">Apellido</label>
+        <input type="text"
+               name="apellido"
+               th:field="*{apellido}"
+               minlength="5"
+               maxlength="255"
+               required
+            >
+    </div>
+    
+    <div class="login-input-container">
+        <label for="mail">Email</label>
+        <input type="email" 
+               name="mail"
+               th:field="*{mail}"
+               minlength="5"
+               maxlength="255"
+               required
+            >
+    </div>
+    
+    <div class="login-input-container">
+        <label for="password">Contraseña</label>
+        <input type="password" 
+               name="password"
+               th:field="*{password}"
+               minlength="5"
+               maxlength="255" 
+               required
+            >
+    </div>
+    
+    <button type="submit" class="btn-logIn btn-registrarse-form">Registrarse</button>
+    
+</form>

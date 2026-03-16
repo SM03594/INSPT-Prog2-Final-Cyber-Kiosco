@@ -634,8 +634,9 @@ option {
     display: flex;
     flex-direction: column;
     background-color: var(--color-secundario);
-    border-radius: 10px;
+    border-radius: 10px 10px 0 0;
     padding: 2rem;
+    padding-bottom: 0;
 }
 
 .login-input-container {
@@ -665,8 +666,19 @@ option {
     color: var(--color-secundario);
 }
 
+.login-form.login-to-registrarse {
+    padding: 2rem;
+    padding-top: 1.5rem;
+    border-radius: 0 0 10px 10px;
+}
 
+.login-form.sign-up-form {
+    border-radius: 10px;
+    
+}
 
-
+.btn-registrarse-form {
+    margin-bottom: 2rem;
+}
 
 
