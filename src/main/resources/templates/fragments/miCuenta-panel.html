@@ -1,0 +1,23 @@
+
+<div th:fragment="miCuenta-panel" class="miCuenta-panel">
+    
+    <div class="fotoPerfil-panel">
+        
+        <img th:src="|/images/fotos-perfil/${perfil.foto}|"
+            onerror="this.onerror=null; this.src='/images/fotos-perfil/foto-perfil-default.jpg';"
+            th:alt="|Foto de perfil de ${perfil.nombre}|"
+        >
+        
+        <form th:action="@{/miCuenta/cambiar_foto}" method="post" enctype="multipart/form-data">
+            <input type="file" name="foto" accept=".jpg,.jpeg,.png">
+            <button type="submit">Subir foto</button>
+        </form>
+        
+    </div>
+    
+    
+    
+    
+</div>
+
+

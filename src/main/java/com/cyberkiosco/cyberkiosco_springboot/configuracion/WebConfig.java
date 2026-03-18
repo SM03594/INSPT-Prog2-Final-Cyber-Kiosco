@@ -16,7 +16,11 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(intAutenticacion)
-                .addPathPatterns("/productos/**", "/carrito/**") // rutas en las que pedira autenticar
+                .addPathPatterns(
+                        "/productos/**", 
+                        "/carrito/**", 
+                        "/miCuenta/**"
+                ) // rutas en las que pedira autenticar
                 .excludePathPatterns("/usuario/**"); // rutas en las que no lo pedira
     }
     

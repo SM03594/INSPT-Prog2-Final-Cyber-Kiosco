@@ -156,14 +156,14 @@ INSERT INTO usuario (nombre, apellido, mail, password, fondos, id_rol) VALUES
 ;
 
 
-INSERT INTO perfil (nombre_perfil, foto, id_usuario) VALUES
-('Administrador Principal', 'admin_foto.jpg', 1),
-('Perfil de José', 'jose_foto.jpg', 2),
-('Perfil de María', 'maria_foto.jpg', 3),
-('Perfil de Carlos', 'carlos_foto.jpg', 4),
-('Perfil de Ana', 'ana_foto.jpg', 5),
-('Perfil de Luis', 'luis_foto.jpg', 6),
-('Perfil de Sofía', 'sofia_foto.jpg', 7)
+INSERT INTO perfil (nombre_perfil, id_usuario) VALUES
+('Administrador', 1),
+('Perfil de José', 2),
+('Perfil de María', 3),
+('Perfil de Carlos', 4),
+('Perfil de Ana', 5),
+('Perfil de Luis', 6),
+('Perfil de Sofía', 7)
 ;
 
 
