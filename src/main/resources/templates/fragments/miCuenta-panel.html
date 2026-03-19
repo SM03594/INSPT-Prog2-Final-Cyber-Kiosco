@@ -8,16 +8,63 @@
             th:alt="|Foto de perfil de ${perfil.nombre}|"
         >
         
-        <form th:action="@{/miCuenta/cambiar_foto}" method="post" enctype="multipart/form-data">
+        <form th:action="@{/mi_cuenta/cambiar_foto}" method="post" enctype="multipart/form-data">
             <input type="file" name="foto" accept=".jpg,.jpeg,.png">
             <button type="submit">Subir foto</button>
         </form>
         
     </div>
     
-    
-    
+    <div class="nomPefil-fondos-panel">
+        
+        <form class="login-input-container miCuenta-nomPerfil-form"
+              method="post"
+              th:action="@{/mi_cuenta/cambiar_nombre_perfil}"
+            >
+            
+            <label for="nombre">Nombre Perfil</label>
+            <input type="text"
+                   name="nuevoNomPerf"
+                   th:value="${perfil.nombre}"
+                   minlength="2"
+                   maxlength="255"
+                   required
+                >
+            
+            <button type="submit" class="btn-logIn btn-registrarse-form">
+                Cambiar
+            </button>
+            
+        </form>
+        
+        
+        <form class="cambiar-fondos-form"
+              method="post"
+              th:action="@{/mi_cuenta/cambiar_fondos}"
+            >
+            
+            <label for="cantidad"
+                   th:text="|Fondos: ${usuario.fondos}|"
+            ></label>
+            
+            <input type="number"
+                   name="cantidad"
+                   min="0" 
+                   step="0.01"
+                   required
+                >
+            
+            <button type="submit" name="accion-fondos" value="+">
+                +
+            </button>
+            
+            <button type="submit" name="accion-fondos" value="-">
+                -
+            </button>
+            
+        </form>
+        
+    </div>
     
 </div>
-
 

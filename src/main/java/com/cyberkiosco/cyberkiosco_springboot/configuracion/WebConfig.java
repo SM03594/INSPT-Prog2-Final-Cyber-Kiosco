@@ -19,7 +19,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns(
                         "/productos/**", 
                         "/carrito/**", 
-                        "/miCuenta/**"
+                        "/mi_cuenta/**"
                 ) // rutas en las que pedira autenticar
                 .excludePathPatterns("/usuario/**"); // rutas en las que no lo pedira
     }

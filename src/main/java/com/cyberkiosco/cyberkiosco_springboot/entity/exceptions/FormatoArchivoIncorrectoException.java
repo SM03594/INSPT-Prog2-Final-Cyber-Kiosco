@@ -2,8 +2,8 @@ package com.cyberkiosco.cyberkiosco_springboot.entity.exceptions;
 
 import java.util.List;
 
-public class FormatoArchivoIncorrecto extends RuntimeException {
-    public FormatoArchivoIncorrecto(
+public class FormatoArchivoIncorrectoException extends RuntimeException {
+    public FormatoArchivoIncorrectoException(
             String formatoErroneo, List<String> formatosAceptados
     ) {
         super("El formato: " + formatoErroneo +

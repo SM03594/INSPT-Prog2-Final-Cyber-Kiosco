@@ -1,6 +1,6 @@
 package com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar;
 
-import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.FormatoArchivoIncorrecto;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.FormatoArchivoIncorrectoException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,7 +23,7 @@ public class ManejadorImgs {
         String formatoArch = archivo.getContentType();
         
         if(!formatosAceptados.contains(formatoArch)) {
-            throw new FormatoArchivoIncorrecto(formatoArch, formatosAceptados);
+            throw new FormatoArchivoIncorrectoException(formatoArch, formatosAceptados);
         }
     }
     

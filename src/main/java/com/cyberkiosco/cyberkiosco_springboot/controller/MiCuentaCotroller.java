@@ -3,6 +3,8 @@ package com.cyberkiosco.cyberkiosco_springboot.controller;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Perfil;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ManejadorImgs;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.FondosInsuficientesException;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.FormatoArchivoIncorrectoException;
 import com.cyberkiosco.cyberkiosco_springboot.service.PerfilService;
 import com.cyberkiosco.cyberkiosco_springboot.service.UsuarioService;
 import jakarta.servlet.http.HttpSession;
@@ -26,15 +28,16 @@ public class MiCuentaCotroller {
     PerfilService perfilService;
     
     
-    @GetMapping("/miCuenta") 
+    @GetMapping("/mi_cuenta") 
     public String verSeccionMiCuenta (
             HttpSession sesion,
             Model model
         ) {
         
-        Usuario usr = (Usuario) sesion.getAttribute("usrLogueado");
-        Perfil perfil = perfilService.encontrarPorUsuario(usr);
+        Usuario usuario = (Usuario) sesion.getAttribute("usrLogueado");
+        Perfil perfil = perfilService.encontrarPorUsuario(usuario);
         
+        model.addAttribute(usuario);
         model.addAttribute(perfil);
         
         
@@ -42,7 +45,7 @@ public class MiCuentaCotroller {
     }
     
     
-    @PostMapping("/miCuenta/cambiar_foto")
+    @PostMapping("/mi_cuenta/cambiar_foto")
     public String cambiarFotoPerfil(
             HttpSession sesion,
             @RequestParam("foto") MultipartFile foto
@@ -58,17 +61,93 @@ public class MiCuentaCotroller {
             nombreArchivo = "fp_" + perfil.getId();
             direccion = "src/main/resources/static/images/fotos-perfil/";
             
-            ManejadorImgs manejardorImgs = new ManejadorImgs();
-            
-            manejardorImgs.guardarImagen(foto, direccion, nombreArchivo);
-            
-            nombreArchivo = manejardorImgs.colocarExtencion(foto, nombreArchivo);
+            try {
+                
+                ManejadorImgs manejardorImgs = new ManejadorImgs();
 
-            perfil.setFoto(nombreArchivo);
-            perfilService.guardar(perfil);
+                manejardorImgs.guardarImagen(foto, direccion, nombreArchivo);
+
+                nombreArchivo = manejardorImgs.colocarExtencion(foto, nombreArchivo);
+
+                perfil.setFoto(nombreArchivo);
+                perfilService.guardar(perfil);
+                
+            } catch (IllegalArgumentException ile) {
+                System.out.println("ERROR: " + ile.getMessage());
+            } catch (FormatoArchivoIncorrectoException faie) {
+                System.out.println("ERROR: " + faie.getMessage());
+            } catch (IOException ioe) {
+                System.out.println("ERROR: " + ioe.getMessage());
+            } catch (RuntimeException re) {
+                System.out.println("ERROR: " + re.getMessage());
+            } catch (Exception e) {
+                System.out.println("ERROR: " + e.getMessage());
+            }
         }
 
         return "redirect:/productos";
     }
+    
+    
+    @PostMapping("/mi_cuenta/cambiar_nombre_perfil")
+    public String cambiarNombrePerfil(
+            HttpSession sesion,
+            @RequestParam("nuevoNomPerf") String nuevoNomPerf
+        ) {
+        
+        Usuario usr = (Usuario) sesion.getAttribute("usrLogueado");
+        Perfil perfil = perfilService.encontrarPorUsuario(usr);
+        
+        try {
+            
+            perfil.setNombre(nuevoNomPerf);
+            perfilService.guardar(perfil);
+            
+        } catch (IllegalArgumentException ile) {
+            System.out.println("ERROR: " + ile.getMessage());
+        } catch (RuntimeException re) {
+            System.out.println("ERROR: " + re.getMessage());
+        } catch (Exception e) {
+            System.out.println("ERROR: " + e.getMessage());
+        }
+        
+        return "redirect:/mi_cuenta";
+    }
+    
+    
+    @PostMapping("/mi_cuenta/cambiar_fondos")
+    public String cambiarFondosUsuario(
+            HttpSession sesion,
+            @RequestParam("accion-fondos") String accionFondos,
+            @RequestParam("cantidad") double cantidad
+        ) {
+        
+        Usuario usr = (Usuario) sesion.getAttribute("usrLogueado");
+        
+        try {
+            
+            if(accionFondos.equals("+")) {
+                usr.sumarFondos(cantidad);
+            } else if(accionFondos.equals("-")) {
+                usr.restarFondos(cantidad);
+            } else {
+                throw new IllegalArgumentException("esa accion no existe.");
+            }
+            
+            usrService.guardar(usr);
+            
+        } catch (IllegalArgumentException ile) {
+            System.out.println("ERROR: " + ile.getMessage());
+        } catch (FondosInsuficientesException fie) {
+            System.out.println("ERROR: " + fie.getMessage());
+        } catch (RuntimeException re) {
+            System.out.println("ERROR: " + re.getMessage());
+        } catch (Exception e) {
+            System.out.println("ERROR: " + e.getMessage());
+        }
+        
+        return "redirect:/mi_cuenta";
+    }
+    
     
 }
