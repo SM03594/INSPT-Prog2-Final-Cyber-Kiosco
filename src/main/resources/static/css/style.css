@@ -4,6 +4,8 @@
     --color-terciario: rgb(41, 24, 8);
     --gris-oscuro: rgb(130, 129, 129);
     --gris-claro: rgb(209, 207, 207);
+    --rojo-menos: rgb(245, 2, 22);
+    --verde-mas: rgb(35, 191, 4);
     --prod-card-size: 250px;
     --prod-card-max-size: 300px;
     --prod-grid-max: calc((var(--prod-card-max) * 4));
@@ -88,6 +90,8 @@ nav a:hover {
     max-width: 1000px;
 }
 
+/*######################################################/*
+
 /*
     Matriz y cartas de productos:
 */
@@ -149,6 +153,8 @@ nav a:hover {
     font-size: 2rem;
 }
 
+/*######################################################/*
+
 /*
     Paginacion:
 */
@@ -201,6 +207,8 @@ nav a:hover {
     pointer-events: none;
     background-color: var(--gris-claro);
 }
+
+/*######################################################/*
 
 /*
     search-form
@@ -318,6 +326,8 @@ option {
     transform: rotate(180deg);
 }
 
+/*######################################################/*
+
 /*
     producto_detalle
 */
@@ -397,6 +407,7 @@ option {
     font-weight: bold;
 }
 
+/*######################################################/*
 
 /*
     Contacto:
@@ -450,6 +461,8 @@ option {
     justify-content: space-between;
 }
 
+/*######################################################/*
+
 /*
     pagina de error:
 */
@@ -495,6 +508,8 @@ option {
     border-radius: 5px;
     font-size: larger;
 }
+
+/*######################################################/*
 
 /*
     Carrito:
@@ -610,6 +625,8 @@ option {
     background-color: var(--color-principal);
 }
 
+/*######################################################/*
+
 /*
     Lista de compras:
 */
@@ -625,6 +642,7 @@ option {
     color: red;
 }
 
+/*######################################################/*
 
 /*
     Pagina de Login:
@@ -657,7 +675,7 @@ option {
     padding: 0.2rem;
 }
 
-.login-form .btn-logIn {
+.btn-logIn {
     font-size: 1.5rem;
     padding: 0.25rem;
     font-weight: bold;
@@ -680,5 +698,100 @@ option {
 .btn-registrarse-form {
     margin-bottom: 2rem;
 }
+
+/*######################################################/*
+
+/*
+    miCuenta-panel:
+*/
+
+.miCuenta-panel {
+    background-color: var(--color-secundario);
+    border-radius: 10px;
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.foto-perfil {
+    width: 100%;
+    max-width: 20rem;
+    height: 15rem;
+    border-radius: 10%;
+    margin-bottom: 1rem;
+}
+
+.foto-perfil-form {
+    display: flex;
+    flex-direction: column;
+    
+}
+
+.foto-input {
+    display: none;
+}
+
+.foto-perfil-form .btn-logIn {
+    border-width: 2px;
+    border-color: var(--color-terciario);
+    
+}
+
+.label-subir-img {
+  border: 2px solid black;
+  text-align: center;
+  display: flex;
+  justify-content: center; 
+  align-items: center;     
+  margin-bottom: 0.5rem;
+}
+
+.nomPerfil-form label {
+    font-size: 2rem;
+}
+
+.input-nuevoNomPerf {
+    margin-bottom: 1rem;
+}
+
+
+.cambiar-fondos-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.label-cantidad-fondos {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--color-terciario);
+}
+
+.container-input-fondos {
+    display: flex;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.input-cantidad-fondos {
+  font-size: 2rem;
+  width: 14rem;
+}
+
+.btn-accion-fondos {
+    font-size: 2rem;
+    width: 2rem;
+    border-radius: 20%;
+    color: var(--color-secundario);
+}
+
+.mas {
+    background-color: var(--verde-mas);
+}
+
+.menos {
+    background-color: var(--rojo-menos);
+}
+
 
 
