@@ -98,4 +98,8 @@ public class CarritoProducto {
     }
     
     
+    public double getPrecioTotal() {
+        return this.precio_producto * this.cantidad_producto;
+    }
+    
 }

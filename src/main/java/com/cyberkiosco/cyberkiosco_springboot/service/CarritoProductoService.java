@@ -319,4 +319,46 @@ public class CarritoProductoService {
     }
     
     
+    public double getPrecioTotalCarrito(Carrito carrito) {
+        double precioTotal = 0.0;
+        List<CarritoProducto> listaCarritoProducto; 
+        
+        if(carrito == null) {
+            throw new IllegalArgumentException("el carrito es null");
+        }
+        
+        listaCarritoProducto = this.listaDeCarritoProductoPorId_carrito(carrito.getId());
+        
+        for(CarritoProducto cp : listaCarritoProducto) {
+            precioTotal += cp.getPrecioTotal();
+        }
+        
+        return precioTotal;
+    }
+    
+    
+    public double getPrecioTotalCarritoRedondeado(Carrito carrito) {
+        double precioTotal, precioTotalRedondeado;
+        
+        precioTotal = this.getPrecioTotalCarrito(carrito);
+        precioTotalRedondeado = Math.round(precioTotal * 100.0) / 100.0;
+        
+        return precioTotalRedondeado;
+    }
+    
+    
+    public double getPrecioTotalCarrito(Long id_carrito) {
+        Carrito carrito = this.encontrarCarritoPorId(id_carrito);
+        return this.getPrecioTotalCarrito(carrito);
+    }
+    
+    
+    public double getPrecioTotalCarritoRedondeado(Long id_carrito) {
+        Carrito carrito = this.encontrarCarritoPorId(id_carrito);
+        return this.getPrecioTotalCarrito(carrito);
+    }
+    
+    
 }
+
+

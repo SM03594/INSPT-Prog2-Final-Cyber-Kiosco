@@ -146,5 +146,7 @@ public class Usuario {
         return Objects.equals(this.rol, other.rol);
     }
 
-    
+    public double getFondosRedondeados() {
+        return Math.floor(this.getFondos() * 100) / 100;
+    }
 }
