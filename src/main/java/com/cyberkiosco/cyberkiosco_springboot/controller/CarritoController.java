@@ -133,18 +133,29 @@ public class CarritoController {
     
     
     @PostMapping("/carrito/comprar")
-    public String comprarCarrito(@RequestParam long idCarrito, @RequestParam double precioTotalCarrito) {
+    public String comprarCarrito(
+            @RequestParam long idCarrito, 
+            @RequestParam double precioTotalCarrito,
+            HttpSession sesion
+        ) {
+        
         boolean stocksValidos, compraExitosa;
+        Usuario usr;
         String redireccion;
         
         compraExitosa = false;
         redireccion = "redirect:/carrito";
         
         try {
+            usr = (Usuario) sesion.getAttribute("usrLogueado");
+            
             stocksValidos = carritoProductoService.stocksDeCarritoValidosParaCompra(idCarrito);
             
+            
             if(stocksValidos) {
+                usr.restarFondos(precioTotalCarrito);
                 carritoProductoService.comprarCarritoEntero(idCarrito, precioTotalCarrito);
+                usuarioService.guardar(usr);
                 compraExitosa = true;
             }      
         } catch (IllegalArgumentException ilae) {
