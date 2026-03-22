@@ -88,25 +88,21 @@ public class CarritoController {
             HttpSession sesion
         ) {
         
-        double precioTotalCarrito = 0.0;
+        double precioTotalCarrito;
         
         String redireccion = "carrito";
         
         Usuario usr = (Usuario) sesion.getAttribute("usrLogueado");
+        double fondosUsuario = usr.getFondosRedondeados();
 
         Carrito carrito = carritoService.obtenerCarritoAbiertoPorUsuario(usr);
-
         List<CarritoProducto> carritoProductos = carritoProductoService.listaDeCarritoProductoPorId_carrito(carrito.getId());
-
-        for(CarritoProducto cp : carritoProductos) {
-            precioTotalCarrito += (cp.getPrecio_producto() * cp.getCantidad_producto());
-        }
-
-        precioTotalCarrito = Math.round(precioTotalCarrito * 100.0) / 100.0;
-
+        precioTotalCarrito = carritoProductoService.getPrecioTotalCarritoRedondeado(carrito);
+        
         model.addAttribute("carritoProductos", carritoProductos);
         model.addAttribute("carrito", carrito);
         model.addAttribute("precioTotalCarrito", precioTotalCarrito);
+        model.addAttribute("fondosUsuario", fondosUsuario);
         
         return redireccion;
     }

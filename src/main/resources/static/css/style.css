@@ -596,9 +596,15 @@ option {
 
 .compra-carrito-panel {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     margin-top: 1.5rem;
     margin: 1.5rem;
+}
+
+.precio-fondos-panel {
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 1rem; 
 }
 
 .compra-carrito-panel p {
@@ -614,6 +620,11 @@ option {
 .compra-carrito-panel form {
     justify-content: center;
     align-items: center;
+}
+
+.comprar-carrito-form {
+    display: flex;
+    justify-items: center;
 }
 
 .btn-comprar-carrito {

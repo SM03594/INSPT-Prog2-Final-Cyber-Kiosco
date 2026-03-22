@@ -35,11 +35,11 @@ public class MiCuentaCotroller {
         ) {
         
         Usuario usuario = (Usuario) sesion.getAttribute("usrLogueado");
-        double fondosUsuarioRedondeado = Math.floor(usuario.getFondos() * 100) / 100;
+        double fondosUsuario = usuario.getFondosRedondeados();
         Perfil perfil = perfilService.encontrarPorUsuario(usuario);
         
         model.addAttribute("usuario", usuario);
-        model.addAttribute("fondosUsuario", fondosUsuarioRedondeado);
+        model.addAttribute("fondosUsuario", fondosUsuario);
         model.addAttribute("perfil", perfil);
                 
         return "miCuenta";

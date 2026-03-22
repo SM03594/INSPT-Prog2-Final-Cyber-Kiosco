@@ -36,7 +36,11 @@
     </div>
     
     <div th:unless="${#lists.isEmpty(carritoProductos)}" class="compra-carrito-panel">
-        <p th:text="'Precio Total: $' + ${#numbers.formatDecimal(precioTotalCarrito, 1, 2)}">Precio Total</p>
+        <div class="precio-fondos-panel">
+            <p th:text="'Precio Total: $' + ${precioTotalCarrito}"></p>
+            <p th:text="'Fondos: $' + ${fondosUsuario}"></p>
+        </div>
+        
         <form th:action="@{/carrito/comprar}" method="post" class="comprar-carrito-form">
             <input type="hidden" name="idCarrito" th:value="${carrito.id}"/>
             <input type="hidden" name="precioTotalCarrito" th:value="${precioTotalCarrito}"/>
@@ -44,6 +48,7 @@
                 Comprar Carrito
             </button>
         </form>
+        
     </div>
     
 </div>
