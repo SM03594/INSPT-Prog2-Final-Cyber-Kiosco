@@ -656,7 +656,7 @@ option {
 /*######################################################/*
 
 /*
-    Pagina de Login:
+    Pagina de Login y Registrarse:
 */
 
 .login-form {
@@ -804,5 +804,28 @@ option {
     background-color: var(--rojo-menos);
 }
 
+/*######################################################/*
 
+/*
+    notif-error:
+*/
+
+
+.notif-error {
+    background-color: var(--color-secundario);
+    color: var(--rojo-menos);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    overflow-wrap: break-word;
+}
+
+.letrero-error {
+    justify-self: center;
+    margin-bottom: 0.5rem;
+}
+
+.mensaje-error {
+    font-weight: bold;
+}
 

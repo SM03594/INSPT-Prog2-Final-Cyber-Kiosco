@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 @Controller
@@ -70,6 +71,8 @@ public class UsuarioController {
         Usuario usrNuevo = new Usuario();
         model.addAttribute("usrNuevo", usrNuevo);
         
+        //model.addAttribute("mensajeError", "El mail ya esta registrado: admin@example.com");
+        
         return "registrarUsr";
     }
     
@@ -78,9 +81,11 @@ public class UsuarioController {
     public String registrarUsuario (
             @ModelAttribute("usrNuevo") Usuario usrNuevo,
             @RequestParam String nombrePerfil,
-            HttpSession sesion
+            HttpSession sesion,
+            RedirectAttributes redirectAttributes
         )  {
         String redireccion = "redirect:/usuario/registrar";
+        String mensajeError = null;
         Usuario usr;
         Perfil perfil;
         
@@ -101,15 +106,20 @@ public class UsuarioController {
             redireccion = "redirect:/productos";
             
         } catch (MailYaRegistadoException myre) {
-            System.out.println("ERROR: " + myre.getMessage());
+            mensajeError = myre.getMessage();
         } catch (IllegalArgumentException ile) {
-            System.out.println("ERROR: " + ile.getMessage());
+            mensajeError = ile.getMessage();
         } catch (RuntimeException re) {
-            System.out.println("ERROR: " + re.getMessage());
+            mensajeError = re.getMessage();
         } catch (Exception e) {
-            System.out.println("ERROR: " + e.getMessage());
+            mensajeError = e.getMessage();
         }
         
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
+        }
+                
         return redireccion;
     }
     

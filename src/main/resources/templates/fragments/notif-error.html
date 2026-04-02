@@ -1,0 +1,17 @@
+
+<div th:fragment="notif-error"  
+    th:if="${mensajeError}"
+     class="notif-error">
+    
+    <h2 class="letrero-error">
+        ERROR
+    </h2>
+    
+    <p th:text="${mensajeError}"
+       class="mensaje-error"
+        >
+           Hubo un error
+    </p>
+
+</div>
+
