@@ -60,22 +60,10 @@ public class MiCuentaCotroller {
         Perfil perfil = perfilService.encontrarPorUsuario(usr);
 
         if (!foto.isEmpty()) {
-
-            String nombreArchivo, direccion;
-            
-            nombreArchivo = "fp_" + perfil.getId();
-            direccion = "src/main/resources/static/images/fotos-perfil/";
-            
+           
             try {
                 
-                ManejadorImgs manejardorImgs = new ManejadorImgs();
-
-                manejardorImgs.guardarImagen(foto, direccion, nombreArchivo);
-
-                nombreArchivo = manejardorImgs.colocarExtencion(foto, nombreArchivo);
-
-                perfil.setFoto(nombreArchivo);
-                perfilService.guardar(perfil);
+                perfilService.cambiarFotoPerfil(perfil, foto);
                 
             } catch (IllegalArgumentException ile) {
                 mensajeError = ile.getMessage();
