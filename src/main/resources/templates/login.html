@@ -14,19 +14,21 @@
         
         <main>
             <div class="container">
+                <div th:replace="fragments/notif-error :: notif-error"></div>
+                
                 <div class="login-registracion-container">
-                <div th:replace="fragments/login-form :: login-form"></div>
-                
-                <form th:action="@{/usuario/registrar}" 
-                      method="get"
-                      class="login-form login-to-registrarse">
+                    
+                    <div th:replace="fragments/login-form :: login-form"></div>
 
-                    <button type="submit" class="btn-logIn">Registrarse</button>
-                </form>
+                    <form th:action="@{/usuario/registrar}" 
+                          method="get"
+                          class="login-form login-to-registrarse">
+
+                        <button type="submit" class="btn-logIn">Registrarse</button>
+                    </form>
+                    
                 </div>
-                
             </div>
-             
         </main>
         
         <footer th:replace="fragments/footer :: footer"></footer>

@@ -32,28 +32,31 @@ public class UsuarioController {
     public String usuarioLogin (
             @RequestParam String mail,
             @RequestParam String password,
-            HttpSession sesion
+            HttpSession sesion,
+            RedirectAttributes redirectAttributes
         ) {
         
         String redireccion = "redirect:/usuario/login";
+        String mensajeError = null;
         Usuario usr = null;
         
         try {
-            usr = usrService.obtenerPorMailYPassword(mail, password);
-            
-            if(usr == null) {
-                throw new RuntimeException("no se ha encontrado un usuario con esas credenciales");
-            }
+            usr = usrService.buscarUsuarioLogin(mail, password);
             
             sesion.setAttribute("usrLogueado", usr);
             redireccion = "redirect:/productos";
             
         } catch (IllegalArgumentException ile) {
-            System.out.println("ERROR: " + ile.getMessage());
+            mensajeError = ile.getMessage();
         } catch (RuntimeException re) {
-            System.out.println("ERROR: " + re.getMessage());
+            mensajeError = re.getMessage();
         } catch (Exception e) {
-            System.out.println("ERROR: " + e.getMessage());
+            mensajeError = e.getMessage();
+        }
+        
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
         }
         
         return redireccion;
