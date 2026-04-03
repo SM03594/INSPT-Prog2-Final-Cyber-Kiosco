@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 @Controller
@@ -49,10 +50,13 @@ public class MiCuentaCotroller {
     @PostMapping("/mi_cuenta/cambiar_foto")
     public String cambiarFotoPerfil(
             HttpSession sesion,
-            @RequestParam("foto") MultipartFile foto
+            @RequestParam("foto") MultipartFile foto,
+            RedirectAttributes redirectAttributes
         ) throws IOException {
         
         Usuario usr = (Usuario) sesion.getAttribute("usrLogueado");
+        String mensajeError = null;
+        String redireccion = "redirect:/productos";
         Perfil perfil = perfilService.encontrarPorUsuario(usr);
 
         if (!foto.isEmpty()) {
@@ -74,29 +78,37 @@ public class MiCuentaCotroller {
                 perfilService.guardar(perfil);
                 
             } catch (IllegalArgumentException ile) {
-                System.out.println("ERROR: " + ile.getMessage());
+                mensajeError = ile.getMessage();
             } catch (FormatoArchivoIncorrectoException faie) {
-                System.out.println("ERROR: " + faie.getMessage());
+                mensajeError = faie.getMessage();
             } catch (IOException ioe) {
-                System.out.println("ERROR: " + ioe.getMessage());
+                mensajeError = ioe.getMessage();
             } catch (RuntimeException re) {
-                System.out.println("ERROR: " + re.getMessage());
+                mensajeError = re.getMessage();
             } catch (Exception e) {
-                System.out.println("ERROR: " + e.getMessage());
+                mensajeError = e.getMessage();
             }
         }
+        
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
+            redireccion = "/mi_cuenta/cambiar_foto";
+        }
 
-        return "redirect:/productos";
+        return redireccion;
     }
     
     
     @PostMapping("/mi_cuenta/cambiar_nombre_perfil")
     public String cambiarNombrePerfil(
             HttpSession sesion,
-            @RequestParam("nuevoNomPerf") String nuevoNomPerf
+            @RequestParam("nuevoNomPerf") String nuevoNomPerf,
+            RedirectAttributes redirectAttributes
         ) {
         
         Usuario usr = (Usuario) sesion.getAttribute("usrLogueado");
+        String mensajeError = null;
         Perfil perfil = perfilService.encontrarPorUsuario(usr);
         
         try {
@@ -105,11 +117,16 @@ public class MiCuentaCotroller {
             perfilService.guardar(perfil);
             
         } catch (IllegalArgumentException ile) {
-            System.out.println("ERROR: " + ile.getMessage());
+            mensajeError = ile.getMessage();
         } catch (RuntimeException re) {
-            System.out.println("ERROR: " + re.getMessage());
+            mensajeError = re.getMessage();
         } catch (Exception e) {
-            System.out.println("ERROR: " + e.getMessage());
+            mensajeError = e.getMessage();
+        }
+        
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
         }
         
         return "redirect:/mi_cuenta";
@@ -120,10 +137,12 @@ public class MiCuentaCotroller {
     public String cambiarFondosUsuario(
             HttpSession sesion,
             @RequestParam("accion-fondos") String accionFondos,
-            @RequestParam("cantidad") double cantidad
+            @RequestParam("cantidad") double cantidad,
+            RedirectAttributes redirectAttributes
         ) {
         
         Usuario usr = (Usuario) sesion.getAttribute("usrLogueado");
+        String mensajeError = null;
         
         try {
             
@@ -138,17 +157,21 @@ public class MiCuentaCotroller {
             usrService.guardar(usr);
             
         } catch (IllegalArgumentException ile) {
-            System.out.println("ERROR: " + ile.getMessage());
+            mensajeError = ile.getMessage();
         } catch (FondosInsuficientesException fie) {
-            System.out.println("ERROR: " + fie.getMessage());
+            mensajeError = fie.getMessage();
         } catch (RuntimeException re) {
-            System.out.println("ERROR: " + re.getMessage());
+            mensajeError = re.getMessage();
         } catch (Exception e) {
-            System.out.println("ERROR: " + e.getMessage());
+            mensajeError = e.getMessage();
+        }
+        
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
         }
         
         return "redirect:/mi_cuenta";
     }
-    
     
 }
