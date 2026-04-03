@@ -3,11 +3,14 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 
 import com.cyberkiosco.cyberkiosco_springboot.entity.Perfil;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ManejadorImgs;
 import com.cyberkiosco.cyberkiosco_springboot.repository.PerfilRepository;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class PerfilService {
@@ -95,6 +98,19 @@ public class PerfilService {
         this.guardar(usr, nombre, null);
     }
     
+    
+    public void cambiarFotoPerfil(Perfil perfil, MultipartFile foto) throws IOException {
+        ManejadorImgs manejardorImgs = new ManejadorImgs();
+        String nombreArchivo = "fp_" + perfil.getId();
+        String direccion = "src/main/resources/static/images/fotos-perfil/";
+            
+        manejardorImgs.guardarImagen(foto, direccion, nombreArchivo);
+
+        nombreArchivo = manejardorImgs.colocarExtencion(foto, nombreArchivo);
+
+        perfil.setFoto(nombreArchivo);
+        this.guardar(perfil);
+    }
     
 }
 
