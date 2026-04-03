@@ -123,5 +123,15 @@ public class UsuarioService {
         return this.crearUsuario(nombre, apellido, mail, password, idRolUsuarioConsumidor);
     }
     
+    public Usuario buscarUsuarioLogin(String email, String password) {
+        Usuario usr = this.obtenerPorMailYPassword(email, password);
+        
+        if(usr == null) {
+            throw new RuntimeException("No existe usuario con esas credenciales");
+        }
+        
+        return usr;
+    }
+    
 }
 
