@@ -19,6 +19,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 @Controller
@@ -41,11 +42,12 @@ public class CarritoController {
     public String agregarProducto(
             @RequestParam long idProducto, 
             @RequestParam int cantidad,
-            HttpSession sesion
+            HttpSession sesion,
+            RedirectAttributes redirectAttributes
         ) {
         
         String redireccion = "redirect:/productos";
-        boolean valido = false;
+        String mensajeError = null;
         //obtiene el usuario de la sesion
         Usuario usr = (Usuario) sesion.getAttribute("usrLogueado");
         
@@ -53,28 +55,23 @@ public class CarritoController {
 
         //obtiene o crea el carrito abierto
         Carrito carrito = carritoService.obtenerCarritoAbiertoPorUsuario(usr);
-        //obtiene el CarritoProducto si ya existe, sino null
-        CarritoProducto carritoProducto = carritoProductoService.encontrarPorId(carrito.getId(), producto.getId());
-
+        
         try {
-            //si el producto ya estaba en el carrito sumar la nueva cantidad
-            if(carritoProducto != null) {
-                carritoProductoService.sumarCantidad_producto(carritoProducto, cantidad);
-            } else {
-                carritoProductoService.guardar(carrito, producto, cantidad, producto.getPrecio());
-            }
-
-            valido = true;
+            carritoProductoService.meterProductoEnCarrito(producto, carrito, cantidad);
         } catch (IllegalArgumentException ilae) {
-            System.out.println("ERROR: " + ilae.getMessage());
+            mensajeError = ilae.getMessage();
         } catch (StockInsuficienteException sie) {
-            System.out.println("ERROR: " + sie.getMessage());
+            mensajeError = sie.getMessage();
         } catch (Exception e) {
-            System.out.println("Error desconocido");
+            mensajeError = "Error desconocido";
         }
 
-        // si no se pudo agregar a carrito quedarse en la pagina
-        if (!valido) {
+        
+        if (mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
+            
+            // si no se pudo agregar a carrito quedarse en la pagina
             redireccion = "redirect:/producto_detalle/" + producto.getId();
         } 
         
@@ -109,19 +106,27 @@ public class CarritoController {
     
     
     @PostMapping("/carrito/sacar")
-    public String sacarProducto(@RequestParam long idProducto, @RequestParam long idCarrito) {        
-        Carrito carrito = carritoService.encontrarPorId(idCarrito);
+    public String sacarProducto(
+            @RequestParam long idProducto, 
+            @RequestParam long idCarrito,
+            RedirectAttributes redirectAttributes
+        ) {
+        
+        String mensajeError = null;
                
         try {
-            if(carritoProductoService.existePorId(carrito.getId(), idProducto)) {
-                carritoProductoService.eliminarPorId(carrito.getId(), idProducto);
-            }            
+            carritoProductoService.sacarProductoDelCarrito(idCarrito, idProducto);
         } catch (IllegalArgumentException ilae) {
-            System.out.println("ERROR: " + ilae.getMessage());
+            mensajeError =  ilae.getMessage();
         } catch (RuntimeException re) {
-            System.out.println("ERROR: " + re.getMessage());
+            mensajeError =  re.getMessage();
         } catch (Exception e) {
-            System.out.println("Error desconocido");
+            mensajeError = "Error desconocido";
+        }
+        
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
         }
         
         return "redirect:/carrito";
@@ -132,40 +137,36 @@ public class CarritoController {
     public String comprarCarrito(
             @RequestParam long idCarrito, 
             @RequestParam double precioTotalCarrito,
-            HttpSession sesion
+            HttpSession sesion,
+            RedirectAttributes redirectAttributes
         ) {
         
-        boolean stocksValidos, compraExitosa;
-        Usuario usr;
-        String redireccion;
-        
-        compraExitosa = false;
-        redireccion = "redirect:/carrito";
+        Usuario usr = (Usuario) sesion.getAttribute("usrLogueado");
+        String redireccion = "redirect:/carrito";
+        String mensajeError = null;
         
         try {
-            usr = (Usuario) sesion.getAttribute("usrLogueado");
+            carritoProductoService.realizarCompraCompleta(usr.getId(), idCarrito);
             
-            stocksValidos = carritoProductoService.stocksDeCarritoValidosParaCompra(idCarrito);
+            //actualizar el objeto de usuario
+            usr = usuarioService.encontrarPorId(usr.getId());
+            sesion.setAttribute("usrLogueado", usr);
             
-            
-            if(stocksValidos) {
-                usr.restarFondos(precioTotalCarrito);
-                carritoProductoService.comprarCarritoEntero(idCarrito, precioTotalCarrito);
-                usuarioService.guardar(usr);
-                compraExitosa = true;
-            }      
+            redireccion = "redirect:/productos";
         } catch (IllegalArgumentException ilae) {
-            System.out.println("ERROR: " + ilae.getMessage());
+            mensajeError = ilae.getMessage();
         }  catch (StockInsuficienteException sie) {
-            System.out.println("ERROR: " + sie.getMessage());
+            mensajeError = sie.getMessage();
         } catch (RuntimeException re) {
-            System.out.println("ERROR: " + re.getMessage());
+           mensajeError = re.getMessage();
         } catch (Exception e) {
             System.out.println("ERROR: " + e.getMessage());
+            mensajeError = "Error desconocido";
         }
         
-        if(compraExitosa) {
-            redireccion = "redirect:/productos";
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
         }
         
         return redireccion;
@@ -185,23 +186,39 @@ public class CarritoController {
 
     
     @GetMapping("/carrito/detalle_compra/{id}")
-    public String getDetallesCarrito(@PathVariable Long id, Model model, HttpSession sesion) {
-        Usuario usr = (Usuario) sesion.getAttribute("usrLogueado");
-        
-        Carrito carrito = this.carritoService.obtenerCarritoPorUsuarioYCarrito(id, usr);
+    public String getDetallesCarrito(@PathVariable Long id, 
+            Model model, 
+            HttpSession sesion,
+            RedirectAttributes redirectAttributes
+        ) {
         
         String redireccion = "redirect:/carrito/lista_compras";
+        String mensajeError = null;
         List<CarritoProducto> carritoProductos;
-        if (carrito != null && carrito.getFechaCompra() != null) {
-            carritoProductos = this.carritoProductoService.listaDeCarritoProductoPorId_carrito(id);
-            if(carritoProductos != null && !carritoProductos.isEmpty()){
-                model.addAttribute("carritoProductos",carritoProductos);
-                redireccion = "carrito_detalle";
-            }
+       
+        
+        try {
+            carritoProductos = carritoProductoService.getCarritoProductosDeCarritoComprado(id);
+            model.addAttribute("carritoProductos",carritoProductos);
+            redireccion = "carrito_detalle";
+        } catch (IllegalArgumentException ilae) {
+            mensajeError = ilae.getMessage();
+        }  catch (StockInsuficienteException sie) {
+            mensajeError = sie.getMessage();
+        } catch (RuntimeException re) {
+           mensajeError = re.getMessage();
+        } catch (Exception e) {
+            System.out.println("ERROR: " + e.getMessage());
+            mensajeError = "Error desconocido";
         }
         
+        
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
+        }
+
         return redireccion;
     }
-    
     
 }
