@@ -86,16 +86,14 @@ class CarritoProductoServiceTest {
     void testGuardar() {
         Long id_carrito, id_producto;
         int cantidad;
-        double precio_producto;
         
         id_carrito = 5L;
         id_producto = 1L;
         cantidad = 4;
-        precio_producto = 7.25;
         
         assertFalse(carritoProductoService.existePorId(id_carrito, id_producto));
         
-        carritoProductoService.guardar(id_carrito, id_producto, cantidad, precio_producto);
+        carritoProductoService.guardar(id_carrito, id_producto, cantidad);
         
         assertTrue(carritoProductoService.existePorId(id_carrito, id_producto));
     }

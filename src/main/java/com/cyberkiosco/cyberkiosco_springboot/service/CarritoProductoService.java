@@ -51,7 +51,7 @@ public class CarritoProductoService {
     }
     
     
-    public CarritoProducto crearCarritoProducto(Carrito carrito, Producto producto, int cantidad_producto, double precio_producto) {
+    public CarritoProducto crearCarritoProducto(Carrito carrito, Producto producto, int cantidad_producto) {
 
         if(cantidad_producto > producto.getStock()) {
             throw new StockInsuficienteException("La cantidad demandada del producto es mayor al stock.");
@@ -64,17 +64,18 @@ public class CarritoProductoService {
         carritoProducto.setProducto(producto);
         carritoProducto.setCarrito(carrito);
         carritoProducto.setCantidad_producto(cantidad_producto);
-        carritoProducto.setPrecio_producto(precio_producto);
+        //guardar el precio del momento por si luego cambia
+        carritoProducto.setPrecio_producto(producto.getPrecio());
         
         return carritoProducto;
     }
     
     
-    public CarritoProducto crearCarritoProducto(Long id_carrito, Long id_producto, int cantidad_producto, double precio_producto) {
+    public CarritoProducto crearCarritoProducto(Long id_carrito, Long id_producto, int cantidad_producto) {
         Carrito carrito = encontrarCarritoPorId(id_carrito);
         Producto producto = encontrarProductoPorId(id_producto);
         
-        return crearCarritoProducto(carrito, producto, cantidad_producto, precio_producto);
+        return crearCarritoProducto(carrito, producto, cantidad_producto);
     }
     
     
@@ -82,14 +83,14 @@ public class CarritoProductoService {
         carritoProductoRepository.save(carritoProducto);    //guarda y actualiza si ya existe
     }
     
-    public void guardar(Carrito carrito, Producto producto, int cantidad_producto, double precio_producto) {
-        CarritoProducto carritoProducto = this.crearCarritoProducto(carrito, producto, cantidad_producto, precio_producto);
+    public void guardar(Carrito carrito, Producto producto, int cantidad_producto) {
+        CarritoProducto carritoProducto = this.crearCarritoProducto(carrito, producto, cantidad_producto);
         this.guardar(carritoProducto);
     }
     
     
-    public void guardar(Long id_carrito, Long id_producto, int cantidad_producto, double precio_producto) {
-        CarritoProducto carritoProducto = crearCarritoProducto(id_carrito, id_producto, cantidad_producto, precio_producto);
+    public void guardar(Long id_carrito, Long id_producto, int cantidad_producto) {
+        CarritoProducto carritoProducto = crearCarritoProducto(id_carrito, id_producto, cantidad_producto);
         guardar(carritoProducto);
     }
     
@@ -359,6 +360,24 @@ public class CarritoProductoService {
     }
     
     
+    public void meterProductoEnCarrito(Long prodId, Long carritoId, int cantidad) {
+        CarritoProducto carProd = this.encontrarPorId(carritoId, prodId);
+        
+        if(carProd == null) {
+            carProd = this.crearCarritoProducto(carritoId, prodId, cantidad);
+            this.guardar(carProd);
+        } else {
+            this.sumarCantidad_producto(carProd, cantidad);
+        }
+    }
+    
+    
+    public void meterProductoEnCarrito(Producto prod, Carrito carrito, int cantidad) {
+        if(prod == null) throw new IllegalArgumentException("El producto es null");
+        if(carrito == null) throw new IllegalArgumentException("El carrito es null");
+        
+        this.meterProductoEnCarrito(prod.getId(), carrito.getId(), cantidad);
+    }
+    
 }
-
 
