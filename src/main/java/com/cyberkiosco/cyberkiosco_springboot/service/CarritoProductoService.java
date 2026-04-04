@@ -4,6 +4,7 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Carrito;
 import com.cyberkiosco.cyberkiosco_springboot.entity.CarritoProducto;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
+import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.embeddable.CarritoProductoKey;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.StockInsuficienteException;
 import com.cyberkiosco.cyberkiosco_springboot.repository.CarritoProductoRepository;
@@ -25,6 +26,9 @@ public class CarritoProductoService {
     
     @Autowired
     private ProductoService productoService;
+    
+    @Autowired
+    private UsuarioService usuarioService;
 
     
     private Carrito encontrarCarritoPorId(Long id_carrito) {
@@ -386,6 +390,24 @@ public class CarritoProductoService {
         } else {
             throw new RuntimeException("El producto no se encuentra en el carrito");
         }
+    }
+    
+    
+    //validar stock, comprar y restar fondos de compra
+    public void realizarCompraCompleta(Long usrId, Long idCarrito) {
+        Usuario usr = usuarioService.encontrarPorId(usrId);
+        Carrito carrito = this.encontrarCarritoPorId(idCarrito);
+        boolean stocksValidos = this.stocksDeCarritoValidosParaCompra(carrito.getId());
+        double precioTotal = this.getPrecioTotalCarrito(carrito.getId());        
+        
+        if(!stocksValidos) {
+            //armar string sobre nombres de prods sin stock suficiente
+            throw new StockInsuficienteException("No hay suficiente stock.");
+        }
+        
+        usr.restarFondos(precioTotal);
+        this.comprarCarritoEntero(carrito.getId(), precioTotal);
+        usuarioService.guardar(usr);
     }
     
 }
