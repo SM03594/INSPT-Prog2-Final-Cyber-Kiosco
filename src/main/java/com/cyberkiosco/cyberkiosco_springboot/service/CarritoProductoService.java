@@ -410,5 +410,20 @@ public class CarritoProductoService {
         usuarioService.guardar(usr);
     }
     
+    
+    public List<CarritoProducto> getCarritoProductosDeCarritoComprado(Long idCarrito) {
+        Carrito carrito = carritoService.encontrarPorId(idCarrito);
+        List<CarritoProducto> carritoProds; 
+        
+        if(carrito == null) throw new RuntimeException("No existe el carrito");
+        
+        carritoProds = this.listaDeCarritoProductoPorId_carrito(carrito.getId());
+                
+        if(carritoProds == null || carritoProds.isEmpty()) 
+            throw new RuntimeException("El carrito esta vacio");
+        
+        return carritoProds;
+    }
+    
 }
 
