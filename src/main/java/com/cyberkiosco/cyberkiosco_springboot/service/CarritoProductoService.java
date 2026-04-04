@@ -379,5 +379,14 @@ public class CarritoProductoService {
         this.meterProductoEnCarrito(prod.getId(), carrito.getId(), cantidad);
     }
     
+    
+    public void sacarProductoDelCarrito(Long carritoId, Long productoId) {
+        if(this.existePorId(carritoId, productoId)) {
+            this.eliminarPorId(carritoId, productoId);
+        } else {
+            throw new RuntimeException("El producto no se encuentra en el carrito");
+        }
+    }
+    
 }
 
