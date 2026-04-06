@@ -2,6 +2,7 @@
 package com.cyberkiosco.cyberkiosco_springboot.service;
 
 import com.cyberkiosco.cyberkiosco_springboot.entity.Rol;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.RolNoExisteException;
 import com.cyberkiosco.cyberkiosco_springboot.repository.RolRepository;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,16 @@ public class RolService {
     
     public long contar() {
         return rolRepository.count();
+    }
+    
+    
+    public Rol encontrarPorNombre(String nombre) {
+        Rol rol = rolRepository.findByNombre(nombre);
+        
+        if(rol == null) 
+            throw new RolNoExisteException("No existe rol con el nombre: " + nombre);
+        
+        return rol;
     }
     
 }
