@@ -5,6 +5,7 @@ import com.cyberkiosco.cyberkiosco_springboot.entity.Rol;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.Validacion;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.MailYaRegistadoException;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.UsuarioNoExisteException;
 import com.cyberkiosco.cyberkiosco_springboot.repository.UsuarioRepository;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +44,7 @@ public class UsuarioService {
     public void eliminarPorId(long id) {
         usuarioRepository.deleteById(id);
     }
+    
     
     public long contar() {
         return usuarioRepository.count();
@@ -118,10 +120,12 @@ public class UsuarioService {
         return this.crearUsuario(nombre, apellido, mail, password, rol);
     }
     
+    
     public Usuario crearUsuarioConsumidor(String nombre, String apellido, String mail, String password) {
         Long idRolUsuarioConsumidor = 2L;
         return this.crearUsuario(nombre, apellido, mail, password, idRolUsuarioConsumidor);
     }
+    
     
     public Usuario buscarUsuarioLogin(String email, String password) {
         Usuario usr = this.obtenerPorMailYPassword(email, password);
@@ -131,6 +135,21 @@ public class UsuarioService {
         }
         
         return usr;
+    }
+    
+    
+    public boolean verifStatusAdmin(Long idUsuario) {
+        boolean usrEsAdmin = false;
+        Usuario usr = this.encontrarPorId(idUsuario);
+        Rol rolAdmin = this.rolService.encontrarPorNombre("Administrador");
+        
+        if(usr == null) throw new UsuarioNoExisteException("El usuario no existe");
+        
+        if(rolAdmin.equals(usr.getRol())){
+            usrEsAdmin = true;
+        }
+        
+        return usrEsAdmin;
     }
     
 }

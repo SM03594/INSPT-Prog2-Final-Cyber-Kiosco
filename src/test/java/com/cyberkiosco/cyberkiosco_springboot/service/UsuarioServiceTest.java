@@ -4,6 +4,7 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Rol;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.MailYaRegistadoException;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.UsuarioNoExisteException;
 import java.util.ArrayList;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -201,5 +202,25 @@ public class UsuarioServiceTest {
         
     }
     
+    
+    @Test
+    void testVerifStatusAdmin() {
+        Rol adm, usuario;
+        Usuario usr1, usr2;
+        
+        adm = rolService.encontrarPorNombre("Administrador");
+        usuario = rolService.encontrarPorNombre("Usuario");
+        
+        usr1 = usuarioService.obtenerUsuariosPorRol(adm).getFirst();
+        usr2 = usuarioService.obtenerUsuariosPorRol(usuario).getFirst();
+        
+        assertTrue(usuarioService.verifStatusAdmin(usr1.getId()));
+        assertFalse(usuarioService.verifStatusAdmin(usr2.getId()));
+        
+        assertThrows(
+                UsuarioNoExisteException.class,
+                () -> { usuarioService.verifStatusAdmin(36985L); }
+        );
+    }
     
 }
