@@ -65,34 +65,12 @@
                    th:text="|Fondos: $${fondosUsuario}|"
                    class="label-cantidad-fondos"
             ></label>
-            
-            <div class="container-input-fondos">
-                
-                <input type="number"
-                       name="cantidad"
-                       min="0" 
-                       step="0.01"
-                       required
-                       class="input-cantidad-fondos"
-                    >
+        
+            <div th:replace="fragments/container-input-nums :: container-input-nums(0.01, 'accion-fondos')"></div>
 
-                <button type="submit" 
-                        name="accion-fondos" 
-                        class="btn-accion-fondos mas" 
-                        value="+">
-                    +
-                </button>
-
-                <button type="submit" 
-                        name="accion-fondos"
-                        class="btn-accion-fondos menos"
-                        value="-">
-                    -
-                </button>
-                
-            </div>
-            
         </form>
+        
+        
         
     </div>
     

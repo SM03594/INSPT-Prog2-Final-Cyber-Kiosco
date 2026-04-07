@@ -1,0 +1,34 @@
+<div 
+    th:fragment="container-input-nums(stepValue, nombreAccion)"
+    class="container-input-nums"
+>
+                
+    <input 
+        type="number"
+        name="cantidad"
+        min="0" 
+        th:step="${stepValue}"
+        required
+        class="input-cantidad-nums"
+    >
+
+    <button 
+        type="submit" 
+        th:name="${nombreAccion}" 
+        class="btn-accion-nums mas" 
+        value="+"
+    >
+        +
+    </button>
+
+    <button 
+        type="submit" 
+        th:name="${nombreAccion}"
+        class="btn-accion-nums menos"
+        value="-"
+    >
+        -
+    </button>
+    
+</div>
+

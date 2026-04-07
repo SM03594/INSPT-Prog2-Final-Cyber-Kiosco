@@ -778,18 +778,18 @@ option {
     color: var(--color-terciario);
 }
 
-.container-input-fondos {
+.container-input-nums {
     display: flex;
     gap: 0.5rem;
     width: 100%;
 }
 
-.input-cantidad-fondos {
+.input-cantidad-nums {
   font-size: 2rem;
   width: 14rem;
 }
 
-.btn-accion-fondos {
+.btn-accion-nums {
     font-size: 2rem;
     width: 2rem;
     border-radius: 20%;

@@ -25,12 +25,16 @@
             </p>
 
             
-            <p class="prod-atributo">
-                <a th:href = "@{|/productos_por_categoria?idcategoria=${producto.categoria.id}|}" th:text="'Categoria: ' + ${producto.categoria.nombre}">Categoria</a>
+            <p class="prod-atributo"
+               th:text="'Categoria: ' + ${producto.categoria.nombre}"
+               >
+                Categoria
             </p>
 
-            <p class="prod-atributo">
-                <a th:href = "@{|/productos_por_marca?idmarca=${producto.marca.id}|}" th:text="'Marca: ' + ${producto.marca.nombre}">Marca</a>
+            <p class="prod-atributo" 
+               th:text="'Marca: ' + ${producto.marca.nombre}"
+               >
+                Marca
             </p>
             
             <p th:text="'Precio: $' + ${producto.precio}" class="prod-atributo">Precio</p>
