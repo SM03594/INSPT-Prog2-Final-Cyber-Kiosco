@@ -3,6 +3,7 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 
 import com.cyberkiosco.cyberkiosco_springboot.entity.Rol;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.MailYaRegistadoException;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.UsuarioNoExisteException;
 import java.util.ArrayList;
@@ -223,4 +224,34 @@ public class UsuarioServiceTest {
         );
     }
     
+    @Test
+    void TestEjecutarAccionFondos() {
+        Usuario usr = new Usuario();
+        double fondos, cantidad;
+        
+        fondos = 1500;
+        cantidad = fondos / 3;
+        
+        usr.setNombre("Augusto");
+        usr.setApellido("Santander");
+        usr.setMail("hola852@example.com");
+        usr.setPassword("pedro123");
+        usr.setRol(rolService.encontrarPorId(1L));
+        usr.setFondos(fondos);
+        
+        usuarioService.guardar(usr);
+        
+        usuarioService.ejecutarAccionFondos(usr, AccionAritmetica.SUMAR, cantidad);
+        
+        assertEquals(fondos + cantidad, usuarioService.encontrarPorId(usr.getId()).getFondos());
+        
+        fondos = usuarioService.encontrarPorId(usr.getId()).getFondos();
+        cantidad *= 2;
+        
+        usuarioService.ejecutarAccionFondos(usr, AccionAritmetica.RESTAR, cantidad);
+        
+        assertEquals(fondos - cantidad, usuarioService.encontrarPorId(usr.getId()).getFondos());
+    }
+    
 }
+

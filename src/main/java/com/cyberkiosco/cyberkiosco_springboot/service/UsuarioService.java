@@ -3,6 +3,7 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 
 import com.cyberkiosco.cyberkiosco_springboot.entity.Rol;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.Validacion;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.MailYaRegistadoException;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.UsuarioNoExisteException;
@@ -150,6 +151,20 @@ public class UsuarioService {
         }
         
         return usrEsAdmin;
+    }
+    
+    
+    public void ejecutarAccionFondos(Usuario usr, AccionAritmetica accionFondos, double fondos) {
+        
+        if(this.encontrarPorId(usr.getId()) == null) throw new UsuarioNoExisteException("El usuario no existe");
+        
+        switch(accionFondos) {
+            case AccionAritmetica.SUMAR -> usr.sumarFondos(fondos);
+            case AccionAritmetica.RESTAR -> usr.restarFondos(fondos);
+            default -> throw new IllegalArgumentException("esa accion no existe.");
+        }
+        
+        this.guardar(usr);
     }
     
 }
