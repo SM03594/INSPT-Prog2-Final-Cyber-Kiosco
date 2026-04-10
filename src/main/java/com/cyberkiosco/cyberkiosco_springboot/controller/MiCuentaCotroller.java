@@ -2,7 +2,7 @@ package com.cyberkiosco.cyberkiosco_springboot.controller;
 
 import com.cyberkiosco.cyberkiosco_springboot.entity.Perfil;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
-import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ManejadorImgs;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.FondosInsuficientesException;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.FormatoArchivoIncorrectoException;
 import com.cyberkiosco.cyberkiosco_springboot.service.PerfilService;
@@ -124,7 +124,7 @@ public class MiCuentaCotroller {
     @PostMapping("/mi_cuenta/cambiar_fondos")
     public String cambiarFondosUsuario(
             HttpSession sesion,
-            @RequestParam("accion-fondos") String accionFondos,
+            @RequestParam("accion-fondos") AccionAritmetica accionFondos,
             @RequestParam("cantidad") double cantidad,
             RedirectAttributes redirectAttributes
         ) {
@@ -134,15 +134,7 @@ public class MiCuentaCotroller {
         
         try {
             
-            if(accionFondos.equals("+")) {
-                usr.sumarFondos(cantidad);
-            } else if(accionFondos.equals("-")) {
-                usr.restarFondos(cantidad);
-            } else {
-                throw new IllegalArgumentException("esa accion no existe.");
-            }
-            
-            usrService.guardar(usr);
+            usrService.ejecutarAccionFondos(usr,accionFondos, cantidad);
             
         } catch (IllegalArgumentException ile) {
             mensajeError = ile.getMessage();

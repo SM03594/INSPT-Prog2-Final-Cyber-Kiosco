@@ -2,8 +2,6 @@
 package com.cyberkiosco.cyberkiosco_springboot.controller;
 
 
-import com.cyberkiosco.cyberkiosco_springboot.entity.Categoria;
-import com.cyberkiosco.cyberkiosco_springboot.entity.Marca;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
 import com.cyberkiosco.cyberkiosco_springboot.service.CategoriaService;
@@ -21,7 +19,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttributes;
 
 
@@ -77,40 +74,6 @@ public class ProductosController {
     public String enviarFiltroProductos(
             @ModelAttribute("prodFiltro") ProdFiltro prodFiltro) {
         return "redirect:/productos";
-    }
-    
-
-    @GetMapping("/productos_por_marca")
-    public String getProductosPorMarca(Model model, @PageableDefault(size = 9, sort = "id", 
-    direction = Sort.Direction.ASC) Pageable pageable, @RequestParam Long idmarca) {
-        Page<Producto> paginaProductos;
-        String redireccion = "redirect:/productos";
-        if(idmarca != null && idmarca > 0){
-            Marca marca = this.marcaService.encontrarPorId(idmarca);
-            if(marca != null){
-                paginaProductos = this.productoService.obtenerProductosPorMarca(marca, pageable);
-                model.addAttribute("paginaProductos",paginaProductos);
-                redireccion = "index";
-            }
-        } 
-        return redireccion;
-    }
-
-    
-    @GetMapping("/productos_por_categoria")
-    public String getProductosPorCategoria(Model model, @PageableDefault(size = 9, sort = "id", 
-    direction = Sort.Direction.ASC) Pageable pageable, @RequestParam Long idcategoria) {
-        Page<Producto> paginaProductos;
-        String redireccion = "redirect:/productos";
-        if(idcategoria != null && idcategoria > 0){
-            Categoria categoria = this.categoriaService.encontrarPorId(idcategoria);
-            if(categoria != null){
-                paginaProductos = this.productoService.obtenerProductosPorCategoria(categoria, pageable);
-                model.addAttribute("paginaProductos",paginaProductos);
-                redireccion = "index";
-            }
-        } 
-        return redireccion;
     }
     
     

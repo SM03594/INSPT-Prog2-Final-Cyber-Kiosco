@@ -16,7 +16,7 @@
         type="submit" 
         th:name="${nombreAccion}" 
         class="btn-accion-nums mas" 
-        value="+"
+        th:value="${T(com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica).SUMAR}"
     >
         +
     </button>
@@ -25,7 +25,7 @@
         type="submit" 
         th:name="${nombreAccion}"
         class="btn-accion-nums menos"
-        value="-"
+        th:value="${T(com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica).RESTAR}"
     >
         -
     </button>
