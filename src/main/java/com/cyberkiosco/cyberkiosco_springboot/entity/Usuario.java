@@ -99,7 +99,7 @@ public class Usuario {
     
     public void restarFondos(double fondosRestados) {
         double fondosRestantes;
-        if (fondos <= 0) {
+        if (fondosRestados <= 0) {
             throw new IllegalArgumentException("Los fondos a restar deben ser mayores a cero.");
         } else {
             fondosRestantes = this.fondos - fondosRestados;
