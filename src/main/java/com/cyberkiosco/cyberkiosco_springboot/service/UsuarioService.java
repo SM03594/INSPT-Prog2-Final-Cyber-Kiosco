@@ -12,6 +12,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+
 @Service
 public class UsuarioService {
     
@@ -125,6 +126,21 @@ public class UsuarioService {
     public Usuario crearUsuarioConsumidor(String nombre, String apellido, String mail, String password) {
         Long idRolUsuarioConsumidor = 2L;
         return this.crearUsuario(nombre, apellido, mail, password, idRolUsuarioConsumidor);
+    }
+    
+    
+    public Usuario crearUsuarioConsumidor(Usuario usrNuevo) {
+        
+        if(usrNuevo == null) {
+            throw new RuntimeException("El usuario es null");
+        }
+        
+        return this.crearUsuarioConsumidor(
+                usrNuevo.getNombre(), 
+                usrNuevo.getApellido(), 
+                usrNuevo.getMail(), 
+                usrNuevo.getPassword()
+            );
     }
     
     
