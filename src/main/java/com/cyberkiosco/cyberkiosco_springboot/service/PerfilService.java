@@ -18,9 +18,6 @@ public class PerfilService {
     @Autowired
     private PerfilRepository perfilRepository;
     
-    @Autowired
-    private UsuarioService usuarioService;
-    
     
     public List<Perfil> obtenerTodos() {
         return perfilRepository.findAll();
@@ -44,17 +41,6 @@ public class PerfilService {
     
     public long contar() {
         return perfilRepository.count();
-    }
-    
-    
-    public Perfil encontrarPorId_usuario(long id_usuario) {
-        Usuario usr = usuarioService.encontrarPorId(id_usuario);
-        
-        if(usr == null) {
-            throw new IllegalArgumentException("El usuario cuyo perfil hay que buscar no existe.");
-        }
-        
-        return encontrarPorUsuario(usr);
     }
     
     
