@@ -4,8 +4,9 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Perfil;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
-
+@Service
 public class UsuarioPerfilService {
     
     @Autowired
@@ -26,12 +27,14 @@ public class UsuarioPerfilService {
     }
     
     
-    public void crearGuardarUsuarioConsumidorConPerfil(Usuario usrNuevo, String nombrePerfil) {
+    public Usuario crearGuardarUsuarioConsumidorConPerfil(Usuario usrNuevo, String nombrePerfil) {
         Usuario usr = usuarioService.crearUsuarioConsumidor(usrNuevo);
         Perfil perfil = perfilService.crearPerfil(usr, nombrePerfil);
         
         usuarioService.guardar(usr);
         perfilService.guardar(perfil);
+        
+        return usr;
     }
     
 }

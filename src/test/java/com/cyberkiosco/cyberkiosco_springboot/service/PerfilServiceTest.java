@@ -33,6 +33,9 @@ public class PerfilServiceTest {
     private UsuarioService usuarioService;
     
     @Autowired
+    private UsuarioPerfilService usuarioPerfilService;
+    
+    @Autowired
     private RolService rolService;
     
     
@@ -72,6 +75,7 @@ public class PerfilServiceTest {
         assertEquals(7, listaPerfiles.size()); //en principio son 7 perfiles en total
     }
     
+    
     @Test
     @Order(2) //porque luego si se agregan o eliminan registros con los otros tests falla
     void testContarPerfiles() {
@@ -79,6 +83,7 @@ public class PerfilServiceTest {
         
         assertEquals(7L, total);
     }
+    
     
     @Test
     @Order(3) //porque luego si se agregan o eliminan registros con los otros tests falla
@@ -104,7 +109,7 @@ public class PerfilServiceTest {
         
         //prueba acceder al perfil desde el usuario
         usrNuevo = usuarioService.encontrarPorId(idUsrNuevo);
-        assertEquals(perfilService.encontrarPorId_usuario(usrNuevo.getId()), perfilNuevo);
+        assertEquals(usuarioPerfilService.encontrarPerfilPorId_usuario(usrNuevo.getId()), perfilNuevo);
     }
     
     
