@@ -18,7 +18,7 @@
             </p>
             <p th:text="'Precio: $' + ${cp.precio_producto}" class="precio">Precio</p>
             <p th:text="|Unidades: ${cp.cantidad_producto}|">Unidades</p>
-            <p th:text="'Total: $' + ${#numbers.formatDecimal(cp.cantidad_producto * cp.precio_producto, 1, 2)}">Total</p>
+            <p th:text="'Total: $' + ${cp.getPrecioTotal()}">Total</p>
         </div>
         
     
