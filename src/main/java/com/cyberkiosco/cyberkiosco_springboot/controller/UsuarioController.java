@@ -2,10 +2,9 @@
 package com.cyberkiosco.cyberkiosco_springboot.controller;
 
 
-import com.cyberkiosco.cyberkiosco_springboot.entity.Perfil;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.MailYaRegistadoException;
-import com.cyberkiosco.cyberkiosco_springboot.service.PerfilService;
+import com.cyberkiosco.cyberkiosco_springboot.service.UsuarioPerfilService;
 import com.cyberkiosco.cyberkiosco_springboot.service.UsuarioService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +24,7 @@ public class UsuarioController {
     UsuarioService usrService;
     
     @Autowired
-    PerfilService perfilService;
+    UsuarioPerfilService usuarioPerfilService;
     
     
     @PostMapping("/usuario/login/credenciales")
@@ -74,8 +73,6 @@ public class UsuarioController {
         Usuario usrNuevo = new Usuario();
         model.addAttribute("usrNuevo", usrNuevo);
         
-        //model.addAttribute("mensajeError", "El mail ya esta registrado: admin@example.com");
-        
         return "registrarUsr";
     }
     
@@ -89,23 +86,13 @@ public class UsuarioController {
         )  {
         String redireccion = "redirect:/usuario/registrar";
         String mensajeError = null;
-        Usuario usr;
-        Perfil perfil;
-        
+        Usuario usuario = null;
+       
         try {
-            usr = usrService.crearUsuarioConsumidor(
-                usrNuevo.getNombre(), 
-                usrNuevo.getApellido(), 
-                usrNuevo.getMail(), 
-                usrNuevo.getPassword()
-            );
             
-            perfil = perfilService.crearPerfil(usr, nombrePerfil);
+            usuario = usuarioPerfilService.crearGuardarUsuarioConsumidorConPerfil(usrNuevo, nombrePerfil);
             
-            usrService.guardar(usr);
-            perfilService.guardar(perfil);
-            
-            sesion.setAttribute("usrLogueado", usr);
+            sesion.setAttribute("usrLogueado", usuario);
             redireccion = "redirect:/productos";
             
         } catch (MailYaRegistadoException myre) {
