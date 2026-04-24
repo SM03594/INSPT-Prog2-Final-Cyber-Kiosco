@@ -3,10 +3,13 @@ package com.cyberkiosco.cyberkiosco_springboot.controller;
 
 
 import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
+import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
 import com.cyberkiosco.cyberkiosco_springboot.service.CategoriaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.MarcaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.ProductoService;
+import com.cyberkiosco.cyberkiosco_springboot.service.UsuarioService;
+import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.SessionAttributes;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 @Controller
@@ -34,6 +38,9 @@ public class ProductosController {
 
     @Autowired
     private CategoriaService categoriaService;
+    
+    @Autowired
+    private UsuarioService usrService;
     
     @ModelAttribute("prodFiltro")
     public ProdFiltro crearFiltro() {
@@ -91,6 +98,32 @@ public class ProductosController {
 
         return redireccion;
     }
-     
+    
+    
+    @GetMapping("/seccion_crear_producto")
+    public String verSeccionCrearProd (
+            HttpSession sesion,
+            Model model
+        ) {
+        Usuario usuario = (Usuario) sesion.getAttribute("usrLogueado");
+        boolean usrEsAdmin = this.usrService.verifStatusAdmin(usuario.getId());
+        Producto prodContainer;
+        String redireccion;
+        
+        if(usrEsAdmin) {
+            prodContainer = new Producto();
+            model.addAttribute("prodContainer", prodContainer);
+            redireccion ="crearModifProd"; 
+        } else {
+            redireccion = "redirect:/productos";
+        }
+        
+        return redireccion;
+    }
+    
+    
+    //@GetMapping("/producto_modificar/{id}")
+    //public String verSeccionMofifProd(@PathVatiable Long id, Model model)
+    
 }
 
