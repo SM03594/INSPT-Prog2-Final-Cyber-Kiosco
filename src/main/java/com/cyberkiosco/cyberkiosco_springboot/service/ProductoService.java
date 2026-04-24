@@ -4,9 +4,11 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Categoria;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Marca;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ManejadorImgs;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.Validacion;
 import com.cyberkiosco.cyberkiosco_springboot.repository.ProductoRepository;
+import java.io.IOException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 
 @Service
@@ -206,8 +209,19 @@ public class ProductoService {
         this.guardarProducto(prod);
     }
     
-    
-    //public void cambiarImagenProducto()
+        
+    public void cambiarImagenProducto(Producto producto, MultipartFile imagen) throws IOException {
+        ManejadorImgs manejardorImgs = new ManejadorImgs();
+        String nombreArchivoImg = "idProd-" + producto.getId();
+        String direccion = "src/main/resources/static/images/productos/";
+            
+        manejardorImgs.guardarImagen(imagen, direccion, nombreArchivoImg);
+
+        nombreArchivoImg = manejardorImgs.colocarExtencion(imagen, nombreArchivoImg);
+
+        producto.setImagen(nombreArchivoImg);
+        this.guardarProducto(producto);
+    }
     
     
 }
