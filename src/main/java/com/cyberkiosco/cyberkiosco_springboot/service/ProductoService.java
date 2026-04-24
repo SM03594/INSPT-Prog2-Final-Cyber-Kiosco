@@ -209,6 +209,16 @@ public class ProductoService {
         this.guardarProducto(prod);
     }
     
+    
+    public void crearGuardarProducto(Producto prodContainer) {
+        this.crearGuardarProducto(
+                prodContainer.getNombre(), 
+                prodContainer.getStock(), 
+                prodContainer.getPrecio(), 
+                prodContainer.getDescripcion()
+        );
+    }
+    
         
     public void cambiarImagenProducto(Producto producto, MultipartFile imagen) throws IOException {
         ManejadorImgs manejardorImgs = new ManejadorImgs();
