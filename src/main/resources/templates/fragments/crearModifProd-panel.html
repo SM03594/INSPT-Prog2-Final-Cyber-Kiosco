@@ -1,0 +1,77 @@
+<div th:fragment="crearModifProd-panel" class="crearModifProd-panel">
+    
+        <div class="imgProd-panel">
+            
+            <img th:src="|/images/productos/${producto.imagen}|"
+                onerror="this.onerror=null; this.src='/images/productos/producto_placeholder.jpg';"
+                th:alt="|Imagen de ${producto.nombre}|"
+                class="foto-perfil"
+            >
+            
+            <label class="label-subir-img btn-logIn">
+                Subir Foto
+                <input type="file"
+                       name="foto"
+                       accept=".jpg,.jpeg,.png"
+                       class="foto-input"
+                       form="crearModifProd-form"
+                    >
+            </label>
+            
+        </div>
+        
+        <div class="atributosProd-panel">
+            <form class="crearModifProd-form" id="crearModifProd-form">
+                
+                <label for="nombreProd">Nombre</label>
+                <input type="text"
+                       name="nombreProd"
+                       th:value="${producto.nombre}"
+                       minlength="2"
+                       maxlength="255"
+                       required
+                       class="input-nuevoNomPerf"
+                    >
+
+
+                <label for="descripcion">Descripción</label>
+                <input type="text"
+                       name="descripcion"
+                       th:value="${producto.descripcion}"
+                       minlength="2"
+                       maxlength="255"
+                       required
+                       class="input-nuevoNomPerf"
+                    >
+                
+                
+                <label for="descripcion">Precio</label>
+                <input 
+                    type="number"
+                    name="precio"
+                    th:value="${producto.precio}"
+                    min="0" 
+                    step="0.01"
+                    required
+                    class="input-cantidad-nums"
+                >
+                
+            </form>
+            
+            <form class="crearModifProd-form">
+                
+                <label for="stock"
+                       th:text="|Stock: $${producto.stock}|"
+                       class="label-cantidad-stock"
+                ></label>
+
+                <div 
+                    th:replace="fragments/container-input-nums :: container-input-nums(1, 'accion-stock')"
+                ></div>
+                
+            </form>
+            
+        </div>
+        
+    
+</div>

@@ -3,31 +3,14 @@ INSERT INTO `categoria` (`nombre`) VALUES
 ('Bebida')
 ;
 
+
 INSERT INTO `marca` (`nombre`) VALUES
 ('Saborina'),
 ('Deliciana'),
 ('NutriVibe'),
 ('FrutoDorado')
 ;
-/*
-INSERT INTO `producto` (`nombre`, `stock`, `precio`, `imagen`, `descripcion`, `id_categoria`, `id_marca`) VALUES
-('Papas Fritas', 100, 1.99, 'papas_fritas.jpg', 'Deliciosas papas fritas', 1, 1),
-('Galletas de Chocolate', 150, 2.49, 'galletas_chocolate.jpg', 'Galletas crujientes con trozos de chocolate', 1, 2),
-('Jugo de Naranja', 200, 0.99, 'jugo_de_naranja.jpg', 'Jugo de naranja', 2, 3),
-('Jugo de Manzana', 120, 1.49, 'jugo_de_manzana.jpg', 'Jugo natural de manzana, refrescante y saludable', 2, 4),
-('Queso', 80, 1.79, 'queso.jpg', 'Queso fesco', 1, 1),
-('Agua Mineral', 300, 0.89, 'agua_mineral.jpg', 'Botella de agua mineral sin gas', 2, 2),
-('Barra de Cereal', 50, 2.29, 'barra_cereal.jpg', 'Barra energética de avena y frutas', 1, 3),
-('Gaseosa Cola', 180, 1.29, 'gaseosa_cola.jpg', 'Refresco cola, sabor clásico', 2, 1),
-('Chicles Mentolados', 200, 0.79, 'chicles_mentolados.jpg', 'Chicles con sabor refrescante a menta', 1, 4),
-('Café', 60, 2.99, 'cafe.jpg', 'Café para llevar', 2, 3),
-('Pebete', 150, 1.49, 'pebete.jpg', 'Pebete con jamon y queso', 1, 2),
-('Leche', 100, 1.59, 'leche.jpg', 'Leche con calcio y proteinas', 2, 4),
-('Nueces', 50, 2.99, 'nueces.jpg', 'Nueces nutritivas', 1, 1),
-('Limonada Natural', 120, 1.19, 'limonada_natural.jpg', 'Limonada fresca con sabor natural', 2, 2),
-('Pancho', 90, 1.99, 'pancho.jpg', 'Salchichas de pollo con pan suave', 1, 3)
-;
-*/
+
 
 INSERT INTO `producto` (`nombre`, `stock`, `precio`, `descripcion`, `id_categoria`, `id_marca`) VALUES
 ('Papas Fritas', 100, 1.99, 'Deliciosas papas fritas', 1, 1),
