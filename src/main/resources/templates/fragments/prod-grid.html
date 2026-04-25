@@ -2,7 +2,7 @@
 
 <div th:fragment="prod-grid" class="prod-grid">
     <a th:each="producto : ${paginaProductos.content}" 
-       th:href="@{|/producto_detalle/${producto.id}|}" 
+       th:href="@{|/productos/producto_detalle/${producto.id}|}" 
        class="prod-card">
         <img th:if="${producto.imagen}" 
              th:src="|/images/productos/${producto.imagen}|"

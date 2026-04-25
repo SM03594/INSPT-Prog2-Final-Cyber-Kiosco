@@ -84,7 +84,7 @@ public class ProductosController {
     }
     
     
-    @GetMapping("/producto_detalle/{id}")
+    @GetMapping("/productos/producto_detalle/{id}")
     public String verProducto(@PathVariable Long id, Model model) {
         Producto producto = productoService.encontrarPorId(id);
         String redireccion;
@@ -100,7 +100,7 @@ public class ProductosController {
     }
     
     
-    @GetMapping("/seccion_crear_producto")
+    @GetMapping("/productos/seccion_crear_producto")
     public String verSeccionCrearProd (
             HttpSession sesion,
             Model model
@@ -122,7 +122,7 @@ public class ProductosController {
     }
     
     
-    //@GetMapping("/producto_modificar/{id}")
+    //@GetMapping("/productos/producto_modificar/{id}")
     //public String verSeccionMofifProd(@PathVatiable Long id, Model model)
     
 }
