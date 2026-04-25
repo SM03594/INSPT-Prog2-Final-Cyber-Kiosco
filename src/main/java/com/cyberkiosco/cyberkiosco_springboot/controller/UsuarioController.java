@@ -31,18 +31,22 @@ public class UsuarioController {
     public String usuarioLogin (
             @RequestParam String mail,
             @RequestParam String password,
-            HttpSession sesion,
+            HttpSession session,
             RedirectAttributes redirectAttributes
         ) {
         
         String redireccion = "redirect:/usuario/login";
         String mensajeError = null;
-        Usuario usr = null;
+        Usuario usr;
+        boolean usrEsAdmin;
         
         try {
             usr = usrService.buscarUsuarioLogin(mail, password);
+            usrEsAdmin = this.usrService.verifStatusAdmin(usr.getId());
             
-            sesion.setAttribute("usrLogueado", usr);
+            session.setAttribute("usrLogueado", usr);
+            session.setAttribute("usrEsAdmin", usrEsAdmin);
+            
             redireccion = "redirect:/productos";
             
         } catch (IllegalArgumentException ile) {
@@ -81,18 +85,22 @@ public class UsuarioController {
     public String registrarUsuario (
             @ModelAttribute("usrNuevo") Usuario usrNuevo,
             @RequestParam String nombrePerfil,
-            HttpSession sesion,
+            HttpSession session,
             RedirectAttributes redirectAttributes
         )  {
         String redireccion = "redirect:/usuario/registrar";
         String mensajeError = null;
-        Usuario usuario = null;
+        Usuario usuario;
+        boolean usrEsAdmin;
        
         try {
             
             usuario = usuarioPerfilService.crearGuardarUsuarioConsumidorConPerfil(usrNuevo, nombrePerfil);
+            usrEsAdmin = this.usrService.verifStatusAdmin(usuario.getId());
             
-            sesion.setAttribute("usrLogueado", usuario);
+            session.setAttribute("usrLogueado", usuario);
+            session.setAttribute("usrEsAdmin", usrEsAdmin);
+            
             redireccion = "redirect:/productos";
             
         } catch (MailYaRegistadoException myre) {
