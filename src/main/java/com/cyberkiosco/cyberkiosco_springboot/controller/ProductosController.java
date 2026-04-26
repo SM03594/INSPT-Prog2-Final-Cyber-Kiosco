@@ -107,15 +107,58 @@ public class ProductosController {
         ) {
         Usuario usuario = (Usuario) sesion.getAttribute("usrLogueado");
         boolean usrEsAdmin = this.usrService.verifStatusAdmin(usuario.getId());
+        String redireccion, textoBtnSubmit, accionForm;
         Producto prodContainer;
-        String redireccion;
+        
+        accionForm = "crear_producto";
+        textoBtnSubmit = "Agregar Prodcto";
         
         if(usrEsAdmin) {
             prodContainer = new Producto();
+            
             model.addAttribute("prodContainer", prodContainer);
+            model.addAttribute("accionForm", accionForm);
+            model.addAttribute("textoBtnSubmit", textoBtnSubmit);
+            
             redireccion ="crearModifProd"; 
         } else {
             redireccion = "redirect:/productos";
+        }
+        
+        return redireccion;
+    }
+    
+    
+    @PostMapping("/productos/crear_producto")
+    public String crearProducto (
+            @ModelAttribute("prodContainer") Producto prodContainer,
+            RedirectAttributes redirectAttributes
+        ) {
+        String redireccion = "redirect:/productos";
+        String mensajeError = null;
+        
+        
+        try {
+            
+            prodContainer.setStock(14);
+            prodContainer.setCategoria(this.categoriaService.encontrarPorId(1));
+            prodContainer.setMarca(this.marcaService.encontrarPorId(1));
+            
+            this.productoService.crearGuardarProducto(prodContainer);
+            
+        } catch (IllegalArgumentException ile) {
+            mensajeError = ile.getMessage();
+        } catch (RuntimeException re) {
+            mensajeError = re.getMessage();
+        } catch (Exception e) {
+            mensajeError = e.getMessage();
+        }
+        
+        
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
+            redireccion = "redirect:/productos/seccion_crear_producto";
         }
         
         return redireccion;
