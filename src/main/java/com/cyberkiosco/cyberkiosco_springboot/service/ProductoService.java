@@ -192,20 +192,46 @@ public class ProductoService {
     }
    
     
-    public Producto crearProducto(String nombre, int stock, double precio, String descripcion) {
+    public Producto crearProducto(
+            String nombre, 
+            int stock, 
+            double precio, 
+            String descripcion,
+            Marca marca,
+            Categoria categoria
+        ) {
+        
         Producto prod = new Producto();
         
         prod.setNombre(nombre);
         prod.setStock(stock);
         prod.setPrecio(precio);
         prod.setDescripcion(descripcion);
+        prod.setMarca(marca);
+        prod.setCategoria(categoria);
         
         return prod;
     }
     
     
-    public void crearGuardarProducto(String nombre, int stock, double precio, String descripcion) {
-        Producto prod = this.crearProducto(nombre, stock, precio, descripcion);
+    public void crearGuardarProducto(
+            String nombre, 
+            int stock, 
+            double precio,
+            String descripcion,
+            Marca marca,
+            Categoria categoria
+        ) {
+        
+        Producto prod = this.crearProducto(
+                nombre, 
+                stock, 
+                precio, 
+                descripcion,
+                marca,
+                categoria
+            );
+        
         this.guardarProducto(prod);
     }
     
@@ -215,7 +241,9 @@ public class ProductoService {
                 prodContainer.getNombre(), 
                 prodContainer.getStock(), 
                 prodContainer.getPrecio(), 
-                prodContainer.getDescripcion()
+                prodContainer.getDescripcion(),
+                prodContainer.getMarca(),
+                prodContainer.getCategoria()
         );
     }
     
