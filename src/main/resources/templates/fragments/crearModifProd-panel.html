@@ -2,12 +2,23 @@
     th:fragment="crearModifProd-panel" 
     class="crearModifProd-panel"
 >
-    
+    <form 
+        method="post"
+        enctype="multipart/form-data"
+        th:action="@{/productos/crear_producto}"
+        class="crearModifProd-form"
+        id="crearModifProd-form"
+    >
+        
         <div class="imgProd-panel">
             
-            <img th:src="|/images/productos/${prodContainer.imagen}|"
-                onerror="this.onerror=null; this.src='/images/productos/producto_placeholder.jpg';"
-                th:alt="|Imagen de ${prodContainer.nombre}|"
+            <img th:if="${prodContainer.imagen != null}"
+                th:src="|/images/productos/${prodContainer.imagen}|"
+                class="foto-perfil"
+            >
+
+            <img th:unless="${prodContainer.imagen != null}"
+                src="/images/productos/producto_placeholder.jpg"
                 class="foto-perfil"
             >
             
@@ -17,21 +28,14 @@
                        name="foto"
                        accept=".jpg,.jpeg,.png"
                        class="foto-input"
-                       form="crearModifProd-form"
                     >
             </label>
             
         </div>
         
+        
         <div class="atributosProd-panel">
             
-            <form 
-                method="post"
-                th:action="@{/productos/{accion}(accion=${accionForm})}"
-                class="crearModifProd-form"
-                id="crearModifProd-form"
-            >
-                
                 <label for="nombre">Nombre</label>
                 <input 
                     type="text"
@@ -66,7 +70,7 @@
                     class="input-cantidad-nums"
                 >
                 
-            </form>
+            
             
             <!--
             <form 
@@ -88,7 +92,6 @@
             
             <button
                 type="submit"
-                form="crearModifProd-form"
                 th:text="${textoBtnSubmit}"
                 class="btn-logIn"
             >
@@ -96,5 +99,6 @@
             </button>
             
         </div>
+    </form>
         
 </div>

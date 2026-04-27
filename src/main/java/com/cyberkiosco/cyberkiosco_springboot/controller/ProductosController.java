@@ -10,6 +10,7 @@ import com.cyberkiosco.cyberkiosco_springboot.service.MarcaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.ProductoService;
 import com.cyberkiosco.cyberkiosco_springboot.service.UsuarioService;
 import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -22,7 +23,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttributes;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
@@ -111,7 +114,7 @@ public class ProductosController {
         Producto prodContainer;
         
         accionForm = "crear_producto";
-        textoBtnSubmit = "Agregar Prodcto";
+        textoBtnSubmit = "Agregar Producto";
         
         if(usrEsAdmin) {
             prodContainer = new Producto();
@@ -132,6 +135,7 @@ public class ProductosController {
     @PostMapping("/productos/crear_producto")
     public String crearProducto (
             @ModelAttribute("prodContainer") Producto prodContainer,
+            @RequestParam(value="foto", required=false) MultipartFile imagen,
             RedirectAttributes redirectAttributes
         ) {
         String redireccion = "redirect:/productos";
@@ -144,12 +148,18 @@ public class ProductosController {
             prodContainer.setCategoria(this.categoriaService.encontrarPorId(1));
             prodContainer.setMarca(this.marcaService.encontrarPorId(1));
             
-            this.productoService.crearGuardarProducto(prodContainer);
+            if(imagen != null && !imagen.isEmpty()) {
+                this.productoService.crearGuardarProductoConImg(prodContainer, imagen);
+            } else {
+                this.productoService.crearGuardarProducto(prodContainer);
+            }
             
         } catch (IllegalArgumentException ile) {
             mensajeError = ile.getMessage();
         } catch (RuntimeException re) {
             mensajeError = re.getMessage();
+        } catch (IOException ioe) {
+            mensajeError = ioe.getMessage();
         } catch (Exception e) {
             mensajeError = e.getMessage();
         }
