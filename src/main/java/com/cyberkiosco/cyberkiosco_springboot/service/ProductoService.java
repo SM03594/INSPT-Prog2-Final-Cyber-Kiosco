@@ -65,6 +65,11 @@ public class ProductoService {
     }
     
     
+    public Producto guardarDevolverProducto(Producto producto) {
+        return productoRepository.save(producto);
+    }
+    
+    
     public void eliminarProductoPorId(long id) {
         productoRepository.deleteById(id);
     }
@@ -213,6 +218,17 @@ public class ProductoService {
         return prod;
     }
     
+     public Producto crearProducto(Producto prodContainer) {
+        return this.crearProducto(
+                prodContainer.getNombre(),
+                prodContainer.getStock(),
+                prodContainer.getPrecio(),
+                prodContainer.getDescripcion(),
+                prodContainer.getMarca(),
+                prodContainer.getCategoria()
+            );
+    }
+    
     
     public void crearGuardarProducto(
             String nombre, 
@@ -261,6 +277,20 @@ public class ProductoService {
         this.guardarProducto(producto);
     }
     
+    
+    public void cambiarImagenProducto(Long idProducto, MultipartFile imagen) throws IOException {
+        Producto prod = this.encontrarPorId(idProducto);
+        this.cambiarImagenProducto(prod, imagen);
+    }
+    
+    
+    public void crearGuardarProductoConImg(Producto prodContainer, MultipartFile imagen) throws IOException {
+        Producto prod = this.crearProducto(prodContainer);
+        //para que lo devuelva con id asignada
+        prod = this.guardarDevolverProducto(prod);
+        
+        this.cambiarImagenProducto(prod.getId(), imagen);
+    }
     
 }
 
