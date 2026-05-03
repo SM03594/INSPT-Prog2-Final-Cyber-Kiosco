@@ -170,9 +170,11 @@ public class UsuarioService {
     }
     
     
-    public void ejecutarAccionFondos(Usuario usr, AccionAritmetica accionFondos, double fondos) {
+    public void ejecutarAccionFondos(Usuario usr, AccionAritmetica accionFondos, Double fondos) {
         
         if(this.encontrarPorId(usr.getId()) == null) throw new UsuarioNoExisteException("El usuario no existe");
+        
+        if(fondos == null) throw new IllegalArgumentException("Los fondos a " + accionFondos.name() + " son null.");
         
         switch(accionFondos) {
             case AccionAritmetica.SUMAR -> usr.sumarFondos(fondos);

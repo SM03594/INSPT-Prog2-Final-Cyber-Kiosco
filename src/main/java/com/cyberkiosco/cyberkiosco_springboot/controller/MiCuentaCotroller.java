@@ -125,7 +125,7 @@ public class MiCuentaCotroller {
     public String cambiarFondosUsuario(
             HttpSession sesion,
             @RequestParam("accion-fondos") AccionAritmetica accionFondos,
-            @RequestParam("cantidad") double cantidad,
+            @RequestParam(value = "cantidad", required = false) Double cantidad,
             RedirectAttributes redirectAttributes
         ) {
         
