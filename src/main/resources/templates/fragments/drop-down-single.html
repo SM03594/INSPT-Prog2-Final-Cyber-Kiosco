@@ -1,0 +1,23 @@
+
+<div th:fragment="drop-down-single(opciones, campo)" 
+     class="drop-down-mult"
+     th:attr="data-placeholder=${campo}">
+    
+    <div class="select-box" onclick="toggleDropdown(this)">
+        <span class="select-box-text" th:text="${campo}"></span>
+        <span class="flecha">▼</span>
+    </div>
+    
+    <div class="dropdown">
+
+        <label th:each="opcion : ${opciones}">
+            <input type="radio"
+                   th:name="${campo}"
+                   th:value="${opcion.id}">
+             
+            <span th:text="${opcion.nombre}"></span>
+        </label>
+         
+    </div>   
+    
+</div>

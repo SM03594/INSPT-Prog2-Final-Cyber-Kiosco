@@ -110,6 +110,8 @@ public class ProductosController {
         ) {
         Usuario usuario = (Usuario) sesion.getAttribute("usrLogueado");
         boolean usrEsAdmin = this.usrService.verifStatusAdmin(usuario.getId());
+        List categoriasTodas = categoriaService.obtenerTodos();
+        List marcasTodas = marcaService.obtenerTodos();
         String redireccion, textoBtnSubmit, accionForm;
         Producto prodContainer;
         
@@ -122,6 +124,8 @@ public class ProductosController {
             model.addAttribute("prodContainer", prodContainer);
             model.addAttribute("accionForm", accionForm);
             model.addAttribute("textoBtnSubmit", textoBtnSubmit);
+            model.addAttribute("categoriasTodas" ,categoriasTodas);
+            model.addAttribute("marcasTodas" ,marcasTodas);
             
             redireccion ="crearModifProd"; 
         } else {
@@ -145,8 +149,6 @@ public class ProductosController {
         try {
             
             prodContainer.setStock(14);
-            prodContainer.setCategoria(this.categoriaService.encontrarPorId(1));
-            prodContainer.setMarca(this.marcaService.encontrarPorId(1));
             
             if(imagen != null && !imagen.isEmpty()) {
                 this.productoService.crearGuardarProductoConImg(prodContainer, imagen);

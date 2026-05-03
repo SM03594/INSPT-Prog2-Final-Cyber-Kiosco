@@ -70,7 +70,9 @@
                     class="input-cantidad-nums"
                 >
                 
-            
+                <div th:replace="fragments/drop-down-single :: drop-down-single(${categoriasTodas}, 'categoria')"></div>
+                
+                <div th:replace="fragments/drop-down-single :: drop-down-single(${marcasTodas}, 'marca')"></div>
             
             <!--
             <form 
