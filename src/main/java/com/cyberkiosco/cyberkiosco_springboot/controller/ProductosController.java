@@ -4,6 +4,7 @@ package com.cyberkiosco.cyberkiosco_springboot.controller;
 
 import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
 import com.cyberkiosco.cyberkiosco_springboot.service.CategoriaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.MarcaService;
@@ -30,7 +31,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 @Controller
-@SessionAttributes("prodFiltro")
+@SessionAttributes({"prodFiltro", "prodContainer"})
 public class ProductosController {
     
     @Autowired
@@ -110,17 +111,21 @@ public class ProductosController {
         ) {
         Usuario usuario = (Usuario) sesion.getAttribute("usrLogueado");
         boolean usrEsAdmin = this.usrService.verifStatusAdmin(usuario.getId());
+        Producto prodContainer;
         List categoriasTodas = categoriaService.obtenerTodos();
         List marcasTodas = marcaService.obtenerTodos();
         String redireccion, textoBtnSubmit, accionForm;
-        Producto prodContainer;
         
         accionForm = "crear_producto";
         textoBtnSubmit = "Agregar Producto";
         
         if(usrEsAdmin) {
-            prodContainer = new Producto();
-            
+            if(!model.containsAttribute("prodContainer")) {
+                prodContainer = new Producto();
+            } else {
+                prodContainer = (Producto) model.getAttribute("prodContainer");
+            }
+
             model.addAttribute("prodContainer", prodContainer);
             model.addAttribute("accionForm", accionForm);
             model.addAttribute("textoBtnSubmit", textoBtnSubmit);
@@ -140,21 +145,23 @@ public class ProductosController {
     public String crearProducto (
             @ModelAttribute("prodContainer") Producto prodContainer,
             @RequestParam(value="foto", required=false) MultipartFile imagen,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            Model model
         ) {
         String redireccion = "redirect:/productos";
         String mensajeError = null;
-        
+
         
         try {
-            
-            prodContainer.setStock(14);
-            
+
             if(imagen != null && !imagen.isEmpty()) {
                 this.productoService.crearGuardarProductoConImg(prodContainer, imagen);
             } else {
                 this.productoService.crearGuardarProducto(prodContainer);
             }
+            
+            //remplazar el prodContainer usado por uno nuevo
+            model.addAttribute("prodContainer", new Producto());
             
         } catch (IllegalArgumentException ile) {
             mensajeError = ile.getMessage();
@@ -174,6 +181,36 @@ public class ProductosController {
         }
         
         return redireccion;
+    }
+    
+    
+    @PostMapping("/productos/cambiarStockProdContainer")
+    public String cambiarStockProdContainer (
+            @ModelAttribute("prodContainer") Producto prodContainer,
+            @RequestParam("accion-stock") AccionAritmetica accionStock,
+            @RequestParam(value = "cantidad", required = false) Integer cantidadStock,
+            RedirectAttributes redirectAttributes
+        ) {
+        String mensajeError = null;
+        
+        try {
+            
+            prodContainer.ejecutarAccionStock(accionStock, cantidadStock);
+            
+        } catch (IllegalArgumentException ile) {
+            mensajeError = ile.getMessage();
+        } catch (RuntimeException re) {
+            mensajeError = re.getMessage();
+        } catch (Exception e) {
+            mensajeError = e.getMessage();
+        }
+        
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
+        }
+        
+        return "redirect:/productos/seccion_crear_producto";
     }
     
     

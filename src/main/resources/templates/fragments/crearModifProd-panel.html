@@ -74,24 +74,6 @@
                 
                 <div th:replace="fragments/drop-down-single :: drop-down-single(${marcasTodas}, 'marca')"></div>
             
-            <!--
-            <form 
-                th:action="@{/productos/cambiarStock}"
-                class="crearModifProd-form"
-            >
-                
-                <label for="stock"
-                       th:text="|Stock: ${prodContainer.stock}|"
-                       class="label-cantidad-stock"
-                ></label>
-
-                <div 
-                    th:replace="fragments/container-input-nums :: container-input-nums(1, 'accion-stock')"
-                ></div>
-                
-            </form>
-            -->
-            
             <button
                 type="submit"
                 th:text="${textoBtnSubmit}"
@@ -101,6 +83,23 @@
             </button>
             
         </div>
+    </form>
+    
+    <form
+        method="post"
+        th:action="@{/productos/cambiarStockProdContainer}"
+        class="crearModifProd-form"
+    >
+
+        <label for="stock"
+               th:text="|Stock: ${prodContainer.stock}|"
+               class="label-cantidad-stock"
+        ></label>
+
+        <div 
+            th:replace="fragments/container-input-nums :: container-input-nums(1, 'accion-stock')"
+        ></div>
+
     </form>
         
 </div>
