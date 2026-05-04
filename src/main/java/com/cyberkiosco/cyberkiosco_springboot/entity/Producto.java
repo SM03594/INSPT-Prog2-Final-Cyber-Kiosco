@@ -1,6 +1,7 @@
 
 package com.cyberkiosco.cyberkiosco_springboot.entity;
 
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.Validacion;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.StockInsuficienteException;
 import jakarta.persistence.Column;
@@ -50,6 +51,7 @@ public class Producto {
         this.nombre = nombre;
     }
     
+    
     public void restarStock (int cantidad) {
         int stockRestante;
         
@@ -66,12 +68,14 @@ public class Producto {
         this.stock = stockRestante;
     }
     
+    
     public void agregarStock (int cantidad) {
         if (cantidad <= 0) {
             throw new IllegalArgumentException("La cantidad a sumar al stock debe ser mayor a cero.");
         }
         this.stock += cantidad;
     }
+    
     
     public void setStock (int stock) {
         if (stock < 0) {
@@ -80,12 +84,24 @@ public class Producto {
         this.stock = stock;
     }
     
+    public void ejecutarAccionStock (AccionAritmetica accionStock, Integer stock) {
+        if(stock == null) throw new IllegalArgumentException("El stock a " + accionStock.name() + " es null.");
+        
+        switch(accionStock) {
+            case AccionAritmetica.SUMAR -> this.agregarStock(stock);
+            case AccionAritmetica.RESTAR -> this.restarStock(stock);
+            default -> throw new IllegalArgumentException("Esa accion no existe.");
+        }
+    }
+    
+    
     public void setPrecio (double precio) {
         if (precio < 0) {
             throw new IllegalArgumentException("El precio no puede ser menor a cero.");
         }
         this.precio = precio;
     }
+    
     
     public void setImagen(String imagen) {
         if (imagen == null || imagen.trim().isEmpty()) {
@@ -94,6 +110,7 @@ public class Producto {
         this.imagen = imagen;
     }
 
+    
     public void setId(long id) {
         if (id < 0) {
             throw new IllegalArgumentException("El id_producto no puede ser menor a cero.");
@@ -101,26 +118,31 @@ public class Producto {
         this.id = id;
     }
 
+    
     public void setMarca(Marca marca) {
         Validacion.validarNotNull(marca, "Marca");
         this.marca = marca;
     }
+    
     
     public void setCategoria(Categoria categoria) {
         Validacion.validarNotNull(categoria, "Categoria");
         this.categoria = categoria;
     }
 
+    
     @Override
     public String toString() {
         return "Producto{" + "id=" + id + ", nombre=" + nombre + ", stock=" + stock + ", precio=" + precio + ", imagen=" + imagen + ", marca=" + marca + ", categoria=" + categoria + '}';
     }
 
+    
     public void setDescripcion(String descripcion) {
         Validacion.validarString(descripcion, "descripcion de producto");
         this.descripcion = descripcion;
     }
 
+    
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -156,5 +178,6 @@ public class Producto {
         }
         return Objects.equals(this.categoria, other.categoria);
     }
+    
     
 }
