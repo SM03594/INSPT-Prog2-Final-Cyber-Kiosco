@@ -14,7 +14,7 @@
             
             <img 
                 th:if="${#vars[nomProdContainer].imagen != null}"
-                th:src="|/images/productos/${prodContainer.imagen}|"
+                th:src="|/images/productos/${#vars[nomProdContainer].imagen}|"
                 class="foto-perfil"
             >
 

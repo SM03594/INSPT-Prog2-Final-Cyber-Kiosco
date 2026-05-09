@@ -6,6 +6,8 @@ import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.ProductoNoExisteException;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.UsuarioNoEsAdminException;
 import com.cyberkiosco.cyberkiosco_springboot.service.CategoriaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.MarcaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.ProductoService;
@@ -185,7 +187,7 @@ public class ProductosController {
         return redireccion;
     }
     
-    
+    //adaptar a prodContainerNombre variable
     @PostMapping("/productos/cambiarStockProdContainer")
     public String cambiarStockProdContainer (
             @ModelAttribute("prodContainer") Producto prodContainer,
@@ -216,8 +218,80 @@ public class ProductosController {
     }
     
     
-    //@GetMapping("/productos/producto_modificar/{id}")
-    //public String verSeccionMofifProd(@PathVatiable Long id, Model model)
- 
+    @GetMapping("/productos/seccion_modif_producto/{id}")
+    public String verSeccionMofifProd (
+            @PathVariable Long id,
+            HttpSession sesion,
+            Model model,
+            RedirectAttributes redirectAttributes
+        ) {
+        Usuario usuario = (Usuario) sesion.getAttribute("usrLogueado");
+        boolean usrEsAdmin, esProdContainerCorrecto;
+        Producto prodModifContainer, producto;
+        List categoriasTodas = categoriaService.obtenerTodos();
+        List marcasTodas = marcaService.obtenerTodos();
+        String redireccion, textoBtnSubmit, accionForm, nomProdContainer, mensajeError;
+        
+        usrEsAdmin = this.usrService.verifStatusAdmin(usuario.getId());
+        
+        mensajeError = null;
+        prodModifContainer = null;
+        
+        accionForm = "producto_modificar";
+        textoBtnSubmit = "Aplicar Cambios";
+        redireccion = "redirect:/productos";
+        nomProdContainer = "prodModifContainer";
+        
+        
+        try {
+
+            if(!usrEsAdmin) throw new UsuarioNoEsAdminException("El usuario no tiene rol de administrador.");
+
+            producto = this.productoService.encontrarPorId(id);
+
+            if(producto == null) throw new ProductoNoExisteException("El producto con id:" + id + " no existe.");
+
+            if(model.containsAttribute("prodModifContainer")) {
+                prodModifContainer = (Producto) model.getAttribute("prodModifContainer");
+                esProdContainerCorrecto = this.productoService.esProdContainerDeProdCorrecto(producto, prodModifContainer);
+
+                if(!esProdContainerCorrecto) prodModifContainer = null;
+            }
+
+            if(prodModifContainer == null) prodModifContainer = producto;
+
+            model.addAttribute("prodModifContainer", prodModifContainer);
+            model.addAttribute("accionForm", accionForm);
+            model.addAttribute("textoBtnSubmit", textoBtnSubmit);
+            model.addAttribute("nomProdContainer", nomProdContainer);
+            model.addAttribute("categoriasTodas" ,categoriasTodas);
+            model.addAttribute("marcasTodas" ,marcasTodas);
+
+            redireccion ="crearModifProd";
+            
+        } catch (UsuarioNoEsAdminException unea) {
+            mensajeError = unea.getMessage();
+            redireccion = "redirect:/productos/producto_detalle/{id}";
+        } catch (ProductoNoExisteException prodne) {
+            mensajeError = prodne.getMessage();
+        } catch (IllegalArgumentException ile) {
+            mensajeError = ile.getMessage();
+        } catch (RuntimeException re) {
+            mensajeError = re.getMessage();
+        } catch (Exception e) {
+            mensajeError = e.getMessage();
+        }
+
+
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
+        }
+        
+            
+        return redireccion;
+    }
+    
+    
 }
 
