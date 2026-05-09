@@ -108,19 +108,20 @@ public class ProductosController {
     
     @GetMapping("/productos/seccion_crear_producto")
     public String verSeccionCrearProd (
-            HttpSession sesion,
+            HttpSession session,
             Model model
         ) {
-        Usuario usuario = (Usuario) sesion.getAttribute("usrLogueado");
+        Usuario usuario = (Usuario) session.getAttribute("usrLogueado");
         boolean usrEsAdmin = this.usrService.verifStatusAdmin(usuario.getId());
         Producto prodContainer;
         List categoriasTodas = categoriaService.obtenerTodos();
         List marcasTodas = marcaService.obtenerTodos();
-        String redireccion, textoBtnSubmit, accionForm, nomProdContainer;
+        String redireccion, textoBtnSubmit, accionForm, nomProdContainer, urlRedireccionModifStock;
         
         accionForm = "crear_producto";
         textoBtnSubmit = "Agregar Producto";
         nomProdContainer = "prodContainer";
+        urlRedireccionModifStock = "/productos/seccion_crear_producto";
         
         if(usrEsAdmin) {
             if(!model.containsAttribute("prodContainer")) {
@@ -135,6 +136,8 @@ public class ProductosController {
             model.addAttribute("nomProdContainer", nomProdContainer);
             model.addAttribute("categoriasTodas" ,categoriasTodas);
             model.addAttribute("marcasTodas" ,marcasTodas);
+            session.setAttribute("urlRedireccionModifStock", urlRedireccionModifStock);
+            session.setAttribute("nomProdContainer", nomProdContainer);
             
             redireccion ="crearModifProd"; 
         } else {
@@ -187,19 +190,28 @@ public class ProductosController {
         return redireccion;
     }
     
-    //adaptar a prodContainerNombre variable
+
     @PostMapping("/productos/cambiarStockProdContainer")
     public String cambiarStockProdContainer (
-            @ModelAttribute("prodContainer") Producto prodContainer,
             @RequestParam("accion-stock") AccionAritmetica accionStock,
             @RequestParam(value = "cantidad", required = false) Integer cantidadStock,
+            HttpSession session,
             RedirectAttributes redirectAttributes
         ) {
-        String mensajeError = null;
+        String mensajeError, redireccion, nomProdContainer;
+        Producto prodContainer;
+        
+        mensajeError = null;
+        redireccion = (String) session.getAttribute("urlRedireccionModifStock");
         
         try {
+            nomProdContainer = (String) session.getAttribute("nomProdContainer");
+            prodContainer = (Producto) session.getAttribute(nomProdContainer);
             
             prodContainer.ejecutarAccionStock(accionStock, cantidadStock);
+            
+            session.removeAttribute("nomProdContainer");
+            session.removeAttribute("urlRedireccionModifStock");
             
         } catch (IllegalArgumentException ile) {
             mensajeError = ile.getMessage();
@@ -214,23 +226,23 @@ public class ProductosController {
             redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
         }
         
-        return "redirect:/productos/seccion_crear_producto";
+        return "redirect:" + redireccion;
     }
     
     
     @GetMapping("/productos/seccion_modif_producto/{id}")
     public String verSeccionMofifProd (
             @PathVariable Long id,
-            HttpSession sesion,
+            HttpSession session,
             Model model,
             RedirectAttributes redirectAttributes
         ) {
-        Usuario usuario = (Usuario) sesion.getAttribute("usrLogueado");
+        Usuario usuario = (Usuario) session.getAttribute("usrLogueado");
         boolean usrEsAdmin, esProdContainerCorrecto;
         Producto prodModifContainer, producto;
         List categoriasTodas = categoriaService.obtenerTodos();
         List marcasTodas = marcaService.obtenerTodos();
-        String redireccion, textoBtnSubmit, accionForm, nomProdContainer, mensajeError;
+        String redireccion, textoBtnSubmit, accionForm, nomProdContainer, mensajeError, urlRedireccionModifStock;
         
         usrEsAdmin = this.usrService.verifStatusAdmin(usuario.getId());
         
@@ -241,6 +253,7 @@ public class ProductosController {
         textoBtnSubmit = "Aplicar Cambios";
         redireccion = "redirect:/productos";
         nomProdContainer = "prodModifContainer";
+        urlRedireccionModifStock = "/productos/seccion_modif_producto/" + id;
         
         
         try {
@@ -251,8 +264,9 @@ public class ProductosController {
 
             if(producto == null) throw new ProductoNoExisteException("El producto con id:" + id + " no existe.");
 
-            if(model.containsAttribute("prodModifContainer")) {
-                prodModifContainer = (Producto) model.getAttribute("prodModifContainer");
+            prodModifContainer = (Producto) session.getAttribute("prodModifContainer");
+            
+            if(prodModifContainer != null) {
                 esProdContainerCorrecto = this.productoService.esProdContainerDeProdCorrecto(producto, prodModifContainer);
 
                 if(!esProdContainerCorrecto) prodModifContainer = null;
@@ -266,6 +280,9 @@ public class ProductosController {
             model.addAttribute("nomProdContainer", nomProdContainer);
             model.addAttribute("categoriasTodas" ,categoriasTodas);
             model.addAttribute("marcasTodas" ,marcasTodas);
+            session.setAttribute("urlRedireccionModifStock", urlRedireccionModifStock);
+            session.setAttribute("nomProdContainer", nomProdContainer);
+            session.setAttribute(nomProdContainer, prodModifContainer);
 
             redireccion ="crearModifProd";
             
@@ -291,7 +308,6 @@ public class ProductosController {
             
         return redireccion;
     }
-    
     
 }
 
