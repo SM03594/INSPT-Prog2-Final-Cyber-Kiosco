@@ -292,5 +292,19 @@ public class ProductoService {
         this.cambiarImagenProducto(prod.getId(), imagen);
     }
     
+    
+    public boolean esProdContainerDeProdCorrecto(Producto prodOrig, Producto prodContainer) {
+        boolean result = false;
+        
+        if(
+            prodContainer.tieneId() && 
+            prodContainer.getId().equals(prodOrig.getId())
+          ) {
+            result = true;
+        }
+        
+        return result;
+    }
+    
 }
 
