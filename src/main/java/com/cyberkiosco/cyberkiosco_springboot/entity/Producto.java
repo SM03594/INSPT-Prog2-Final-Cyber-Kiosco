@@ -141,6 +141,11 @@ public class Producto {
         Validacion.validarString(descripcion, "descripcion de producto");
         this.descripcion = descripcion;
     }
+    
+    
+    public boolean tieneId() {
+        return (this.id != null);
+    }
 
     
     @Override
