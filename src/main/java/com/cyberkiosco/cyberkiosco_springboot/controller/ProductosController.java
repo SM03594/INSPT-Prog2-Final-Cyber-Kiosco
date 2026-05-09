@@ -114,10 +114,11 @@ public class ProductosController {
         Producto prodContainer;
         List categoriasTodas = categoriaService.obtenerTodos();
         List marcasTodas = marcaService.obtenerTodos();
-        String redireccion, textoBtnSubmit, accionForm;
+        String redireccion, textoBtnSubmit, accionForm, nomProdContainer;
         
         accionForm = "crear_producto";
         textoBtnSubmit = "Agregar Producto";
+        nomProdContainer = "prodContainer";
         
         if(usrEsAdmin) {
             if(!model.containsAttribute("prodContainer")) {
@@ -129,6 +130,7 @@ public class ProductosController {
             model.addAttribute("prodContainer", prodContainer);
             model.addAttribute("accionForm", accionForm);
             model.addAttribute("textoBtnSubmit", textoBtnSubmit);
+            model.addAttribute("nomProdContainer", nomProdContainer);
             model.addAttribute("categoriasTodas" ,categoriasTodas);
             model.addAttribute("marcasTodas" ,marcasTodas);
             
@@ -216,6 +218,6 @@ public class ProductosController {
     
     //@GetMapping("/productos/producto_modificar/{id}")
     //public String verSeccionMofifProd(@PathVatiable Long id, Model model)
-    
+ 
 }
 
