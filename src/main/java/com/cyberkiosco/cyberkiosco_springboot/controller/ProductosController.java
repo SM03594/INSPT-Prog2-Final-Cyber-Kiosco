@@ -286,11 +286,11 @@ public class ProductosController {
 
             redireccion ="crearModifProd";
             
-        } catch (UsuarioNoEsAdminException unea) {
-            mensajeError = unea.getMessage();
-            redireccion = "redirect:/productos/producto_detalle/{id}";
         } catch (ProductoNoExisteException prodne) {
             mensajeError = prodne.getMessage();
+        } catch (UsuarioNoEsAdminException unea) {
+            mensajeError = unea.getMessage();
+            redireccion = "redirect:/productos/producto_detalle/" + id;
         } catch (IllegalArgumentException ile) {
             mensajeError = ile.getMessage();
         } catch (RuntimeException re) {
