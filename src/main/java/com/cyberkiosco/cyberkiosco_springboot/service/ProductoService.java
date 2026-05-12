@@ -7,6 +7,7 @@ import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ManejadorImgs;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.Validacion;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.ProductoNoExisteException;
 import com.cyberkiosco.cyberkiosco_springboot.repository.ProductoRepository;
 import java.io.IOException;
 import java.util.List;
@@ -305,6 +306,35 @@ public class ProductoService {
         
         return result;
     }
+    
+    
+    public void modificarGuardarProducto(Producto prodContainer) {
+        Producto prodOrig;
+        
+        if(!prodContainer.tieneId()) 
+            throw new IllegalArgumentException (
+                "El prodContainer no tiene id."
+            );
+        
+        prodOrig = this.encontrarPorId(prodContainer.getId());
+        
+        if(prodOrig == null) 
+            throw new ProductoNoExisteException (
+                "El producto a modificar con id:" +
+                prodContainer.getId() +
+                " no existe."
+            );
+        
+        
+        this.guardarProducto(prodContainer);
+    }
+    
+    
+    public void modificarGuardarProductoConImg(Producto prodContainer, MultipartFile imagen) throws IOException {
+        this.modificarGuardarProducto(prodContainer);
+        this.cambiarImagenProducto(prodContainer.getId(), imagen);
+    }
+    
     
 }
 
