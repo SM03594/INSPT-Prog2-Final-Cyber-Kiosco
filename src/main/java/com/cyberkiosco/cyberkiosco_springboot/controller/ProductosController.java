@@ -33,7 +33,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 @Controller
-@SessionAttributes({"prodFiltro", "prodContainer"})
+@SessionAttributes({"prodFiltro", "prodContainer", "prodModifContainer"})
 public class ProductosController {
     
     @Autowired
@@ -240,6 +240,7 @@ public class ProductosController {
         Usuario usuario = (Usuario) session.getAttribute("usrLogueado");
         boolean usrEsAdmin, esProdContainerCorrecto;
         Producto prodModifContainer, producto;
+        int stockProdModifContainer;
         List categoriasTodas = categoriaService.obtenerTodos();
         List marcasTodas = marcaService.obtenerTodos();
         String redireccion, textoBtnSubmit, accionForm, nomProdContainer, mensajeError, urlRedireccionModifStock;
@@ -249,7 +250,7 @@ public class ProductosController {
         mensajeError = null;
         prodModifContainer = null;
         
-        accionForm = "producto_modificar";
+        accionForm = "producto_modificar/" + id;
         textoBtnSubmit = "Aplicar Cambios";
         redireccion = "redirect:/productos";
         nomProdContainer = "prodModifContainer";
@@ -269,7 +270,14 @@ public class ProductosController {
             if(prodModifContainer != null) {
                 esProdContainerCorrecto = this.productoService.esProdContainerDeProdCorrecto(producto, prodModifContainer);
 
-                if(!esProdContainerCorrecto) prodModifContainer = null;
+                //preservar el stock modificado
+                if(esProdContainerCorrecto) {
+                    stockProdModifContainer = prodModifContainer.getStock();
+                    prodModifContainer = producto;
+                    prodModifContainer.setStock(stockProdModifContainer);
+                } else {
+                    prodModifContainer = null;
+                }
             }
 
             if(prodModifContainer == null) prodModifContainer = producto;
@@ -308,6 +316,52 @@ public class ProductosController {
             
         return redireccion;
     }
+    
+    
+    @PostMapping("/productos/producto_modificar/{id}")
+    public String modificarProducto (
+            @PathVariable Long id,
+            @ModelAttribute("prodModifContainer") Producto prodModifContainer,
+            @RequestParam(value="foto", required=false) MultipartFile imagen,
+            RedirectAttributes redirectAttributes,
+            HttpSession session
+        ) {
+        String redireccion = "redirect:/productos";
+        String mensajeError = null;
+
+        try {
+
+            if(imagen != null && !imagen.isEmpty()) {
+                this.productoService.modificarGuardarProductoConImg(prodModifContainer, imagen);
+            } else {
+                this.productoService.modificarGuardarProducto(prodModifContainer);
+            }
+
+            session.setAttribute("prodModifContainer", null);
+            session.removeAttribute("nomProdContainer");
+            session.removeAttribute("urlRedireccionModifStock");
+
+        } catch (ProductoNoExisteException prodne) {
+            mensajeError = prodne.getMessage();
+        } catch (IllegalArgumentException ile) {
+            mensajeError = ile.getMessage();
+        } catch (RuntimeException re) {
+            mensajeError = re.getMessage();
+        } catch (IOException ioe) {
+            mensajeError = ioe.getMessage();
+        } catch (Exception e) {
+            mensajeError = e.getMessage();
+        }
+
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
+            redireccion = "redirect:/productos/seccion_modif_producto/" + id;
+        }
+
+        return redireccion;
+    }
+    
     
 }
 
