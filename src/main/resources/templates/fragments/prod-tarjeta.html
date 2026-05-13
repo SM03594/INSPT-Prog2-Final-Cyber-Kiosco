@@ -43,11 +43,26 @@
         </div>
         
         <div class="tarjeta-menu-compra">
+            
             <form th:action="@{/carrito/agregar}" method="post">
                 <input type="hidden" name="idProducto" th:value="${producto.id}"/>
                 <input type="number" name="cantidad" min="1" step="1" value="1" th:max="${producto.stock}" required>
                 <button type="submit" class="boton-agregar">Agregar al carrito</button>
             </form>
+            
+            <form 
+                th:if="${usrEsAdmin}"
+                th:action="@{|/productos/seccion_modif_producto/${producto.id}|}"
+                method="get"
+            >
+                <button 
+                    type="submit" 
+                    class="boton-agregar btn-seccion-modificar-prod"
+                >
+                    Modificar Producto
+                </button>
+            </form>
+            
         </div>
         
     </div>

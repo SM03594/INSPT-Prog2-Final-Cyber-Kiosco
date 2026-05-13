@@ -388,8 +388,9 @@ option {
     margin-bottom: 0.25rem;
 }
 
-.tarjeta-menu-compra {
-    height: 2rem;
+.btn-seccion-modificar-prod {
+    margin-top: 1rem;
+    width: 100%
 }
 
 .tarjeta-menu-compra form {
