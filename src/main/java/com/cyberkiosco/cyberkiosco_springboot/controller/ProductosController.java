@@ -85,23 +85,55 @@ public class ProductosController {
     
     @PostMapping("/productos/filtro")
     public String enviarFiltroProductos(
-            @ModelAttribute("prodFiltro") ProdFiltro prodFiltro) {
+            @ModelAttribute("prodFiltro") ProdFiltro prodFiltro
+        ) {
         return "redirect:/productos";
     }
     
     
     @GetMapping("/productos/producto_detalle/{id}")
-    public String verProducto(@PathVariable Long id, Model model) {
-        Producto producto = productoService.encontrarPorId(id);
-        String redireccion;
+    public String verProducto(
+            @PathVariable Long id,
+            HttpSession session,
+            RedirectAttributes redirectAttributes,
+            Model model
+        ) {
+        Producto producto;
+        Usuario usr;
+        boolean usrEsAdmin;
+        String redireccion, mensajeError;
+        
+        producto = null;
+        mensajeError = null;
+        redireccion = "redirect:/productos";
 
-        if (producto == null) {
-            redireccion =  "redirect:/productos"; // Si no existe
-        } else {
-            model.addAttribute("producto", producto); 
-            redireccion = "producto_detalle"; // nombre del archivo HTML 
+        try {
+            producto = productoService.encontrarPorId(id);
+            usr = (Usuario) session.getAttribute("usrLogueado");
+            usrEsAdmin = usrService.verifStatusAdmin(usr.getId());
+            
+            if(producto == null) 
+                throw new ProductoNoExisteException("El producto con id:" + id + " no existe.");
+            
+            model.addAttribute("producto", producto);
+            model.addAttribute("usrEsAdmin", usrEsAdmin);
+            redireccion = "producto_detalle";
+            
+        } catch (ProductoNoExisteException prodne) {
+            mensajeError = prodne.getMessage();
+        } catch (IllegalArgumentException ile) {
+            mensajeError = ile.getMessage();
+        } catch (RuntimeException re) {
+            mensajeError = re.getMessage();
+        } catch (Exception e) {
+            mensajeError = e.getMessage();
         }
-
+        
+        if(mensajeError != null) {
+            System.out.println("ERROR: " + mensajeError);
+            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
+        }
+        
         return redireccion;
     }
     
