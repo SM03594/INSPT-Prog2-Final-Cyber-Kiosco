@@ -130,6 +130,8 @@ nav a:hover {
     height: 100%;
     object-fit: cover;
     border-radius: 10px 10px 0 0;
+    max-width: var(--prod-card-max-size);
+    max-height: 250px;
 }
 
 .prod-card-info {
@@ -138,9 +140,13 @@ nav a:hover {
     margin-left: 0.5rem;
     margin-right: 0.5rem;
     color: var(--color-terciario);
+    color: var(--color-secundario);
+    /*
     display: grid;
     grid-template-rows: 1.5fr 1fr;
-    color: var(--color-secundario);
+    */
+    display:block;
+    height: fit-content;
 }
 
 .prod-card-info .nombre-producto {
@@ -151,6 +157,10 @@ nav a:hover {
 .prod-card-info .precio {
     margin-top: 0.5rem;
     font-size: 2rem;
+}
+
+.precio {
+    max-height: 45px;
 }
 
 /*######################################################/*
