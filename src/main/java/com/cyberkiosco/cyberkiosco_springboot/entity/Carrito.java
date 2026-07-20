@@ -60,6 +60,10 @@ public class Carrito {
        
         this.fechaCompra = fechaCompra;
     }
+    
+    public double precioTotalRedondeado() {
+        return Math.round(this.precioTotal * 100.0) / 100.0;
+    }
 
     public void setUsuario(Usuario usuario) {
         Validacion.validarNotNull(usuario, "usuario");

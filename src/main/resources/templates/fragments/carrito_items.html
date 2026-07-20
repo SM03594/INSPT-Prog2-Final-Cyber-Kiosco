@@ -9,7 +9,7 @@
             <li th:each="compra : ${compras}" class="carrito_items">
                 <h3 th:text="|Orden de compra: ${compra.id}|">ID</h3>
                 <p th:text="|Fecha de la compra: ${#temporals.format(compra.fechaCompra,'dd-MM-yyyy HH:mm:ss')}|">Fecha de Compra</p>
-                <p th:text="|Precio total: $${compra.precioTotal}|">Precio Total</p>
+                <p th:text="|Precio total: $${compra.precioTotalRedondeado}|">Precio Total</p>
                 <a th:href="@{|/carrito/detalle_compra/${compra.id}|}" class="btn-detalle-compra">Ver Detalle</a>
             </li>
         </ul>
