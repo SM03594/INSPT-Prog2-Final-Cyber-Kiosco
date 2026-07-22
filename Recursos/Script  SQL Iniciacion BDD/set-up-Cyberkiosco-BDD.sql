@@ -157,106 +157,16 @@ INSERT INTO rol (nombre) VALUES
 
 
 INSERT INTO usuario (nombre, apellido, mail, password, fondos, id_rol) VALUES
-('adminuser', 'Gómez', 'admin@example.com', 'admin123', 1000.00, 1),
-('Jose', 'Pérez', 'jose.perez@example.com', 'jose123', 500.00, 2),
-('Maria', 'López', 'maria.lopez@example.com', 'maria123', 200.00, 2),
-('Carlos', 'Ruiz', 'carlos.ruiz@example.com', 'carlos123', 300.00, 2),
-('Ana', 'Martínez', 'ana.martinez@example.com', 'ana123', 150.00, 2),
-('Luis', 'Fernández', 'luis.fernandez@example.com', 'luis123', 400.00, 2),
-('Sofia', 'Ramírez', 'sofia.ramirez@example.com', 'sofia123', 250.00, 2)
-;
+('adminUser',
+ 'adminApellido', 
+ 'admin@email.com', 
+ '$2a$10$MOOTyH2XsQHe3HbabrLXTOBha8XjMjhuFtdh6vF3bNbIrT59/ecdi', /* admin123 */
+ 0,
+ 1);
 
 
 INSERT INTO perfil (nombre_perfil, id_usuario) VALUES
-('Administrador', 1),
-('Perfil de José', 2),
-('Perfil de María', 3),
-('Perfil de Carlos', 4),
-('Perfil de Ana', 5),
-('Perfil de Luis', 6),
-('Perfil de Sofía', 7)
-;
-
-
--- Carrito 1
-INSERT INTO carrito (precio_total, fecha_compra, id_usuario) VALUES (7.76, '2025-10-01 14:30:00', 2);
-INSERT INTO carrito_producto (id_carrito, id_producto, cantidad_producto, precio_producto) VALUES
-(1, 1, 2, 1.99),
-(1, 3, 1, 0.99),
-(1, 5, 1, 1.79)
-;
-
--- Carrito 2
-INSERT INTO carrito (precio_total, fecha_compra, id_usuario) VALUES (5.56, '2025-10-03 10:15:00', 3);
-INSERT INTO carrito_producto (id_carrito, id_producto, cantidad_producto, precio_producto) VALUES
-(2, 2, 2, 2.49),
-(2, 6, 1, 0.89)
-;
-
--- Carrito 3
-INSERT INTO carrito (precio_total, fecha_compra, id_usuario) VALUES (9.06, '2025-10-05 17:50:00', 4);
-INSERT INTO carrito_producto (id_carrito, id_producto, cantidad_producto, precio_producto) VALUES
-(3, 4, 2, 1.49),
-(3, 7, 1, 2.29),
-(3, 10, 1, 2.99)
-;
-
--- Carrito 4
-INSERT INTO carrito (precio_total, fecha_compra, id_usuario) VALUES (6.85, '2025-10-07 13:45:00', 5);
-INSERT INTO carrito_producto (id_carrito, id_producto, cantidad_producto, precio_producto) VALUES
-(4, 11, 2, 1.49),
-(4, 14, 1, 1.19),
-(4, 9, 1, 0.79);
-
--- Carrito 5
-INSERT INTO carrito (precio_total, fecha_compra, id_usuario) VALUES (4.37, '2025-10-08 09:20:00', 6);
-INSERT INTO carrito_producto (id_carrito, id_producto, cantidad_producto, precio_producto) VALUES
-(5, 6, 2, 0.89),
-(5, 3, 1, 0.99),
-(5, 9, 1, 0.79)
-;
-
--- Carrito 6
-INSERT INTO carrito (precio_total, fecha_compra, id_usuario) VALUES (8.56, '2025-10-10 18:00:00', 7);
-INSERT INTO carrito_producto (id_carrito, id_producto, cantidad_producto, precio_producto) VALUES
-(6, 15, 2, 1.99),
-(6, 1, 1, 1.99),
-(6, 6, 1, 0.89)
-;
-
--- Carrito 7
-INSERT INTO carrito (precio_total, fecha_compra, id_usuario) VALUES (7.77, '2025-10-11 12:05:00', 2);
-INSERT INTO carrito_producto (id_carrito, id_producto, cantidad_producto, precio_producto) VALUES
-(7, 13, 1, 2.99),
-(7, 5, 2, 1.79),
-(7, 8, 1, 1.29)
-;
-
--- Carrito 8
-INSERT INTO carrito (precio_total, fecha_compra, id_usuario) VALUES (6.77, '2025-10-12 20:30:00', 3);
-INSERT INTO carrito_producto (id_carrito, id_producto, cantidad_producto, precio_producto) VALUES
-(8, 12, 1, 1.59),
-(8, 11, 2, 1.49),
-(8, 9, 1, 0.79),
-(8, 6, 1, 0.89)
-;
-
--- Carrito 9
-INSERT INTO carrito (precio_total, fecha_compra, id_usuario) VALUES (5.87, '2025-10-14 08:40:00', 4);
-INSERT INTO carrito_producto (id_carrito, id_producto, cantidad_producto, precio_producto) VALUES
-(9, 7, 1, 2.29),
-(9, 3, 1, 0.99),
-(9, 14, 2, 1.19),
-(9, 6, 1, 0.89)
-;
-
--- Carrito 10
-INSERT INTO carrito (precio_total, fecha_compra, id_usuario) VALUES (4.67, '2025-10-15 16:10:00', 5);
-INSERT INTO carrito_producto (id_carrito, id_producto, cantidad_producto, precio_producto) VALUES
-(10, 2, 1, 2.49),
-(10, 9, 2, 0.79),
-(10, 6, 1, 0.89)
-;
+('Admin', 1);
 
 
 

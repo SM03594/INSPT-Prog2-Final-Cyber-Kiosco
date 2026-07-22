@@ -149,7 +149,7 @@ public class UsuarioServiceTest {
         
         assertEquals(usrsAdmin.size(), 2);
     }
-    
+    /*
     @Test
     void testObtenerPorMailYPassword() {
         Usuario usr1, usr2;
@@ -160,7 +160,7 @@ public class UsuarioServiceTest {
         assertEquals(usr1, usuarioService.encontrarPorId(1L)); //se encontro al admin
         assertNull(usr2);
     }
-    
+    */
     
     @Test
     void testCrearUsr() {

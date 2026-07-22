@@ -4,23 +4,29 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Rol;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica;
-import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.Validacion;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.MailYaRegistadoException;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.UsuarioNoExisteException;
 import com.cyberkiosco.cyberkiosco_springboot.repository.UsuarioRepository;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 
 @Service
-public class UsuarioService {
+public class UsuarioService implements UserDetailsService {
     
     @Autowired
     private UsuarioRepository usuarioRepository;
     
     @Autowired
     private RolService rolService;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
     
     
     public List<Usuario> obtenerTodos() {
@@ -63,15 +69,6 @@ public class UsuarioService {
     }
     
     
-    public Usuario obtenerPorMailYPassword(String email, String password) {
-        
-        Validacion.validarString(email, "email");
-        Validacion.validarString(password, "password");
-        
-        return usuarioRepository.findByMailIgnoreCaseAndPassword(email, password);
-    }
-    
-    
     public List<Usuario> obtenerUsuariosPorMail(String mail) {
         return usuarioRepository.findByMail(mail);
     }
@@ -101,7 +98,7 @@ public class UsuarioService {
         usr.setNombre(nombre);
         usr.setApellido(apellido);
         usr.setMail(mail);
-        usr.setPassword(password);
+        usr.setPassword(passwordEncoder.encode(password));
         usr.setRol(rol);
         
         if(this.mailRepetido(mail)) {
@@ -143,7 +140,7 @@ public class UsuarioService {
             );
     }
     
-    
+    /*
     public Usuario buscarUsuarioLogin(String email, String password) {
         Usuario usr = this.obtenerPorMailYPassword(email, password);
         
@@ -152,6 +149,40 @@ public class UsuarioService {
         }
         
         return usr;
+    }
+    
+    public Usuario obtenerPorMailYPassword(String email, String password) {
+        
+        Validacion.validarString(email, "email");
+        Validacion.validarString(password, "password");
+        
+        return usuarioRepository.findByMailIgnoreCaseAndPassword(email, password);
+    }
+    */
+    
+    private Usuario buscarUsuarioUnicoPorMail(String mail) {
+        List<Usuario> usuarios = this.obtenerUsuariosPorMail(mail);
+
+        if (usuarios.isEmpty()) {
+            throw new UsuarioNoExisteException("No existe usuario con mail: " + mail);
+        } else if (usuarios.size() > 1) {
+            throw new UsuarioNoExisteException("Existe más de un usuario con mail: " + mail);
+        }
+
+        return usuarios.getFirst();
+    }
+    
+    
+    @Override
+    public UserDetails loadUserByUsername(String mail) throws UsernameNotFoundException {
+        
+        Usuario usuario = this.buscarUsuarioUnicoPorMail(mail);
+        
+        return org.springframework.security.core.userdetails.User
+            .withUsername(usuario.getMail())
+            .password(usuario.getPassword()) // el hash BCrypt
+            .roles(usuario.getRol().getNombre().toUpperCase())
+            .build();
     }
     
     

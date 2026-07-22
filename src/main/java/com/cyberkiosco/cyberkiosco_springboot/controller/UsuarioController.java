@@ -27,47 +27,16 @@ public class UsuarioController {
     UsuarioPerfilService usuarioPerfilService;
     
     
-    @PostMapping("/usuario/login/credenciales")
-    public String usuarioLogin (
-            @RequestParam String mail,
-            @RequestParam String password,
-            HttpSession session,
-            RedirectAttributes redirectAttributes
-        ) {
-        
-        String redireccion = "redirect:/usuario/login";
-        String mensajeError = null;
-        Usuario usr;
-        boolean usrEsAdmin;
-        
-        try {
-            usr = usrService.buscarUsuarioLogin(mail, password);
-            usrEsAdmin = this.usrService.verifStatusAdmin(usr.getId());
-            
-            session.setAttribute("usrLogueado", usr);
-            session.setAttribute("usrEsAdmin", usrEsAdmin);
-            
-            redireccion = "redirect:/productos";
-            
-        } catch (IllegalArgumentException ile) {
-            mensajeError = ile.getMessage();
-        } catch (RuntimeException re) {
-            mensajeError = re.getMessage();
-        } catch (Exception e) {
-            mensajeError = e.getMessage();
-        }
-        
-        if(mensajeError != null) {
-            System.out.println("ERROR: " + mensajeError);
-            redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
-        }
-        
-        return redireccion;
-    }
-    
-    
     @GetMapping("/usuario/login")
-    public String loginPage (Model model) {
+    public String loginPage(HttpSession session, Model model) {
+
+        Object mensajeError = session.getAttribute("mensajeError");
+
+        if (mensajeError != null) {
+            model.addAttribute("mensajeError", mensajeError);
+            session.removeAttribute("mensajeError"); //evitar que se muestre en la proxima pagina
+        }
+
         return "login";
     }
     

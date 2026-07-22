@@ -13,3 +13,6 @@ WHERE usuario.id_usuario = 1;
 
 SELECT carrito.id_carrito, carrito.fecha_compra, carrito.precio_total FROM carrito;
 
+SELECT usuario.id_usuario, usuario.password
+FROM usuario;
+
