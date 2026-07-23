@@ -1,7 +1,9 @@
 <div th:fragment="error-main (title, errorCode, message)"
      class="container error-main">
 
-    <h1 th:text="${title}">Error Genérico</h1>
+    <h1 th:text="'¡ERROR ' + ${errorCode} + '!'"></h1>
+    
+    <h2 th:text="${title}"></h2>
 
     <img th:src="|/images/cubiertos_cruzados.jpg|" class="error-image">
     <a
@@ -10,7 +12,7 @@
         de mdjaff en Freepik
     </a>
 
-    <p class="error-text" th:text="${message}">Mensaje predeterminado de error.</p>
+    <p class="error-text error-mensaje" th:text="${message}">Mensaje predeterminado de error.</p>
 
-    <p class="error-text">Vuelve al inicio por favor, clickeando en el logo o haciendo click <a th:href="@{/}">aquí</a>.</p>
+    <p class="error-text">Vuelve al inicio haciendo click <a th:href="@{/}">acá</a>.</p>
 </div>

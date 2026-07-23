@@ -140,25 +140,6 @@ public class UsuarioService implements UserDetailsService {
             );
     }
     
-    /*
-    public Usuario buscarUsuarioLogin(String email, String password) {
-        Usuario usr = this.obtenerPorMailYPassword(email, password);
-        
-        if(usr == null) {
-            throw new RuntimeException("No existe usuario con esas credenciales");
-        }
-        
-        return usr;
-    }
-    
-    public Usuario obtenerPorMailYPassword(String email, String password) {
-        
-        Validacion.validarString(email, "email");
-        Validacion.validarString(password, "password");
-        
-        return usuarioRepository.findByMailIgnoreCaseAndPassword(email, password);
-    }
-    */
     
     private Usuario buscarUsuarioUnicoPorMail(String mail) {
         List<Usuario> usuarios = this.obtenerUsuariosPorMail(mail);

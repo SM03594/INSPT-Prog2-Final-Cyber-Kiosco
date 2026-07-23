@@ -26,7 +26,7 @@ public class SecurityConfig {
         httpSec
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/productos/**", "/carrito/**", "/mi_cuenta/**").authenticated()
-                .requestMatchers("/usuario/**", "/contacto", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/usuario/**", "/contacto", "/error", "/css/**", "/js/**", "/images/**").permitAll()
             )
             .formLogin(form -> form
                 .loginPage("/usuario/login")

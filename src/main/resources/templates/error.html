@@ -4,18 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="'Error ' + ${status}"></title> <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title th:text="'Error ' + ${statusCode}"></title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="icon" type="image/x-icon" th:href="@{/images/iconos/favicon.png}">
 </head>
 
 <body>
     <header th:replace="fragments/header :: header-nav"></header>
-    
+
     <main>
         <div th:replace="fragments/error-content :: error-main (
-            title='¡Error 400!', 
-            errorCode='400', 
-            message='No puedes buscar un recurso ingresando un caracter o numero con coma. '
+            title=${titulo},
+            errorCode=${statusCode},
+            message=${mensaje}
         )">
         </div>
     </main>
