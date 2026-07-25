@@ -4,6 +4,7 @@ package com.cyberkiosco.cyberkiosco_springboot.controller;
 
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.MailYaRegistadoException;
+import com.cyberkiosco.cyberkiosco_springboot.security.AutenticadorManual;
 import com.cyberkiosco.cyberkiosco_springboot.service.UsuarioPerfilService;
 import com.cyberkiosco.cyberkiosco_springboot.service.UsuarioService;
 import jakarta.servlet.http.HttpSession;
@@ -25,6 +26,9 @@ public class UsuarioController {
     
     @Autowired
     UsuarioPerfilService usuarioPerfilService;
+    
+    @Autowired
+    AutenticadorManual autenticadorManual;
     
     
     @GetMapping("/usuario/login")
@@ -69,6 +73,8 @@ public class UsuarioController {
             
             session.setAttribute("usrLogueado", usuario);
             session.setAttribute("usrEsAdmin", usrEsAdmin);
+            
+            autenticadorManual.autenticarUsuario(usuario.getMail(), session); //autentica al usuario automaticamente
             
             redireccion = "redirect:/productos";
             
