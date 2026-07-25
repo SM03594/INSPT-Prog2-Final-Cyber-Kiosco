@@ -7,7 +7,6 @@ import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.ProductoNoExisteException;
-import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.UsuarioNoEsAdminException;
 import com.cyberkiosco.cyberkiosco_springboot.service.CategoriaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.MarcaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.ProductoService;
@@ -143,40 +142,34 @@ public class ProductosController {
             HttpSession session,
             Model model
         ) {
-        Usuario usuario = (Usuario) session.getAttribute("usrLogueado");
-        boolean usrEsAdmin = this.usrService.verifStatusAdmin(usuario.getId());
         Producto prodContainer;
         List categoriasTodas = categoriaService.obtenerTodos();
         List marcasTodas = marcaService.obtenerTodos();
-        String redireccion, textoBtnSubmit, accionForm, nomProdContainer, urlRedireccionModifStock;
+        String textoBtnSubmit, accionForm, nomProdContainer, urlRedireccionModifStock;
         
         accionForm = "crear_producto";
         textoBtnSubmit = "Agregar Producto";
         nomProdContainer = "prodContainer";
         urlRedireccionModifStock = "/productos/seccion_crear_producto";
         
-        if(usrEsAdmin) {
-            if(!model.containsAttribute("prodContainer")) {
-                prodContainer = new Producto();
-            } else {
-                prodContainer = (Producto) model.getAttribute("prodContainer");
-            }
 
-            model.addAttribute("prodContainer", prodContainer);
-            model.addAttribute("accionForm", accionForm);
-            model.addAttribute("textoBtnSubmit", textoBtnSubmit);
-            model.addAttribute("nomProdContainer", nomProdContainer);
-            model.addAttribute("categoriasTodas" ,categoriasTodas);
-            model.addAttribute("marcasTodas" ,marcasTodas);
-            session.setAttribute("urlRedireccionModifStock", urlRedireccionModifStock);
-            session.setAttribute("nomProdContainer", nomProdContainer);
-            
-            redireccion ="crearModifProd"; 
+        if(!model.containsAttribute("prodContainer")) {
+            prodContainer = new Producto();
         } else {
-            redireccion = "redirect:/productos";
+            prodContainer = (Producto) model.getAttribute("prodContainer");
         }
+
+        model.addAttribute("prodContainer", prodContainer);
+        model.addAttribute("accionForm", accionForm);
+        model.addAttribute("textoBtnSubmit", textoBtnSubmit);
+        model.addAttribute("nomProdContainer", nomProdContainer);
+        model.addAttribute("categoriasTodas" ,categoriasTodas);
+        model.addAttribute("marcasTodas" ,marcasTodas);
+        session.setAttribute("urlRedireccionModifStock", urlRedireccionModifStock);
+        session.setAttribute("nomProdContainer", nomProdContainer);
+
         
-        return redireccion;
+        return "crearModifProd"; 
     }
     
     
@@ -269,16 +262,13 @@ public class ProductosController {
             Model model,
             RedirectAttributes redirectAttributes
         ) {
-        Usuario usuario = (Usuario) session.getAttribute("usrLogueado");
-        boolean usrEsAdmin, esProdContainerCorrecto;
+        boolean esProdContainerCorrecto;
         Producto prodModifContainer, producto;
         int stockProdModifContainer;
         List categoriasTodas = categoriaService.obtenerTodos();
         List marcasTodas = marcaService.obtenerTodos();
         String redireccion, textoBtnSubmit, accionForm, nomProdContainer, mensajeError, urlRedireccionModifStock;
-        
-        usrEsAdmin = this.usrService.verifStatusAdmin(usuario.getId());
-        
+                
         mensajeError = null;
         prodModifContainer = null;
         
@@ -290,12 +280,11 @@ public class ProductosController {
         
         
         try {
-
-            if(!usrEsAdmin) throw new UsuarioNoEsAdminException("El usuario no tiene rol de administrador.");
-
             producto = this.productoService.encontrarPorId(id);
 
-            if(producto == null) throw new ProductoNoExisteException("El producto con id:" + id + " no existe.");
+            if(producto == null) {
+                throw new ProductoNoExisteException("El producto con id:" + id + " no existe.");
+            }
 
             prodModifContainer = (Producto) session.getAttribute("prodModifContainer");
             
@@ -328,9 +317,6 @@ public class ProductosController {
             
         } catch (ProductoNoExisteException prodne) {
             mensajeError = prodne.getMessage();
-        } catch (UsuarioNoEsAdminException unea) {
-            mensajeError = unea.getMessage();
-            redireccion = "redirect:/productos/producto_detalle/" + id;
         } catch (IllegalArgumentException ile) {
             mensajeError = ile.getMessage();
         } catch (RuntimeException re) {
