@@ -72,7 +72,7 @@ public class CarritoController {
             redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
             
             // si no se pudo agregar a carrito quedarse en la pagina
-            redireccion = "redirect:/producto_detalle/" + producto.getId();
+            redireccion = "redirect:/productos/producto_detalle/" + producto.getId();
         } 
         
         return redireccion;
