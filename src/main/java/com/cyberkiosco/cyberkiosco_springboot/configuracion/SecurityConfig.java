@@ -25,8 +25,14 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity httpSec) throws Exception {
         httpSec
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/productos/**", "/carrito/**", "/mi_cuenta/**").authenticated()
-                .requestMatchers("/usuario/**", "/contacto", "/error", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers(
+                        "/usuario/**",
+                        "/contacto",
+                        "/error",
+                        "/css/**",
+                        "/js/**",
+                        "/images/**").permitAll()
+                .anyRequest().authenticated()
             )
             .formLogin(form -> form
                 .loginPage("/usuario/login")
