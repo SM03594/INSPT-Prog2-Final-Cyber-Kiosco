@@ -888,6 +888,12 @@ option {
     display: flex;
 }
 
+@media (max-width: 765px) {
+    .crearModifProd-panel {
+        flex-direction: column;
+    }
+}
+
 .imgProd-panel {
     margin-right: 2rem;
 }
