@@ -456,6 +456,17 @@ option {
     grid-template-columns: 1fr 1fr;    
 }
 
+@media (max-width: 840px) {
+    .contacto-tarjeta {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .red-contacto {
+        padding: 1rem;
+    }
+}
+
 .contacto-tarjeta img {
     border-radius: 10px 0 0 10px;
     max-width: 400px;
