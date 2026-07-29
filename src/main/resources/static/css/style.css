@@ -771,6 +771,17 @@ option {
     gap: 1.5rem;
 }
 
+@media (max-width: 765px) {
+    .miCuenta-panel {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .fotoPerfil-panel {
+        margin-bottom: 1.5rem;
+    }
+}
+
 .foto-perfil {
     width: 100%;
     max-width: 20rem;
