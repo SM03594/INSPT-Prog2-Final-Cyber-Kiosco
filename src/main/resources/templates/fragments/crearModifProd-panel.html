@@ -6,13 +6,14 @@
     <div class="imgProd-panel">
 
         <img 
-            th:if="${#vars[nomProdContainer].imagen != null}"
+            th:if="${#vars[nomProdContainer].imagen}"
             th:src="|/images/productos/${#vars[nomProdContainer].imagen}|"
+            onerror="this.onerror=null; this.src='/images/productos/producto_placeholder.jpg';"
             class="foto-perfil"
         >
 
         <img 
-            th:unless="${#vars[nomProdContainer].imagen != null}"
+            th:unless="${#vars[nomProdContainer].imagen}"
             src="/images/productos/producto_placeholder.jpg"
             class="foto-perfil"
         >

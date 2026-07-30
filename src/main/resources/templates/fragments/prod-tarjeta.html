@@ -3,7 +3,8 @@
 <div th:fragment="prod-tarjeta" class="prod-tarjeta">
     <img th:if="${producto.imagen}" 
         th:src="|/images/productos/${producto.imagen}|"
-        th:alt="|Imagen de ${producto.nombre}|">
+        th:alt="|Imagen de ${producto.nombre}|"
+        onerror="this.onerror=null; this.src='/images/productos/producto_placeholder.jpg';">
                        
     <img th:unless="${producto.imagen}"
         th:src="|/images/productos/producto_placeholder.jpg|"
