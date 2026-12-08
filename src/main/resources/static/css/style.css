@@ -1195,8 +1195,6 @@ li.carrito_items p {
 }
 
 .input-cantidad-nums {
-    flex: 1;
-    min-width: 0;
     height: 46px;
     padding: 0 0.85rem;
     font-size: 1.15rem;
@@ -1211,6 +1209,11 @@ li.carrito_items p {
     outline: none;
     border-color: var(--color-acento);
     box-shadow: var(--sombra-foco);
+}
+
+.container-input-nums .input-cantidad-nums {
+    flex: 1;
+    min-width: 0;
 }
 
 .btn-accion-nums {
