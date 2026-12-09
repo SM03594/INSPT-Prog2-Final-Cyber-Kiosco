@@ -1621,8 +1621,14 @@ li.carrito_items p {
     .tarjeta-menu-compra form {
         flex-direction: column;
     }
-
+    
     .tarjeta-menu-compra form input {
         width: 100%;
     }
+
+    .tarjeta-menu-compra form button {
+        flex: none;
+        width: 100%;
+    }
+    
 }
