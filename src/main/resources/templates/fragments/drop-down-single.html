@@ -1,5 +1,5 @@
 
-<div th:fragment="drop-down-single(opciones, campo)" 
+<div th:fragment="drop-down-single(opciones, campo, valorSeleccionado)" 
      class="drop-down-mult drop-down-single"
      th:attr="data-placeholder=${campo}">
     
@@ -13,7 +13,8 @@
         <label th:each="opcion : ${opciones}">
             <input type="radio"
                    th:name="${campo}"
-                   th:value="${opcion.id}">
+                   th:value="${opcion.id}"
+                   th:checked="${valorSeleccionado != null && opcion.id == valorSeleccionado}">
              
             <span th:text="${opcion.nombre}"></span>
         </label>

@@ -38,3 +38,27 @@ function updateSelected(checkbox){
     }
 }
 
+
+/*
+    Copia los valores actuales del formulario de crear/modificar producto
+    hacia los inputs ocultos del formulario de cambio de stock antes de enviarlo
+*/
+function copiarDatosProductoAStockForm(stockForm){
+
+    const prodForm = document.getElementById("crearModifProd-form");
+    
+    if(prodForm) {
+        const nombre = prodForm.querySelector('input[name="nombre"]');
+        const descripcion = prodForm.querySelector('input[name="descripcion"]');
+        const precio = prodForm.querySelector('input[name="precio"]');
+        const categoria = prodForm.querySelector('input[name="categoria"]:checked');
+        const marca = prodForm.querySelector('input[name="marca"]:checked');
+
+        stockForm.querySelector('input[name="nombre"]').value = nombre ? nombre.value : "";
+        stockForm.querySelector('input[name="descripcion"]').value = descripcion ? descripcion.value : "";
+        stockForm.querySelector('input[name="precio"]').value = precio ? precio.value : "";
+        stockForm.querySelector('input[name="categoria"]').value = categoria ? categoria.value : "";
+        stockForm.querySelector('input[name="marca"]').value = marca ? marca.value : "";
+    }
+}
+

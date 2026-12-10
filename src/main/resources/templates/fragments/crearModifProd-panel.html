@@ -75,9 +75,9 @@
                     form="crearModifProd-form"
                 >
                 
-                <div th:replace="fragments/drop-down-single :: drop-down-single(${categoriasTodas}, 'categoria')"></div>
+                <div th:replace="fragments/drop-down-single :: drop-down-single(${categoriasTodas}, 'categoria', ${#vars[nomProdContainer].categoria})"></div>
 
-                <div th:replace="fragments/drop-down-single :: drop-down-single(${marcasTodas}, 'marca')"></div>
+                <div th:replace="fragments/drop-down-single :: drop-down-single(${marcasTodas}, 'marca', ${#vars[nomProdContainer].marca})"></div>
                 
                 <label 
                     for="precio"
@@ -103,7 +103,13 @@
                 method="post"
                 th:action="@{/productos/cambiarStockProdContainer}"
                 class="cambiarStock-form"
+                onsubmit="copiarDatosProductoAStockForm(this)"
             >
+                <input type="hidden" name="nombre">
+                <input type="hidden" name="descripcion">
+                <input type="hidden" name="categoria">
+                <input type="hidden" name="marca">
+                <input type="hidden" name="precio">
 
                 <label 
                        for="stock"
