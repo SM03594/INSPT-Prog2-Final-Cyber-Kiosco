@@ -467,5 +467,24 @@ public class ProductoService {
     }
     
     
+        public int ejecutarAccionStockEnProductoYDevolverNuevoStock(Long id, AccionAritmetica accion, int cantidad) {
+        Producto prod;
+        
+        if(id == null) {
+            throw new IllegalArgumentException("El id del producto es null.");
+        }
+        
+        prod = this.encontrarPorId(id);
+        
+        if(prod == null) 
+            throw new IllegalArgumentException("No existe producto con ese id.");
+        
+        prod.ejecutarAccionStock(accion, cantidad);
+        
+        prod = this.guardarDevolverProducto(prod);
+
+        return prod.getStock();
+    }
+    
 }
 
