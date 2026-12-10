@@ -6,7 +6,9 @@ import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Usuario;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFormContainer;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.ProductoNoExisteException;
+import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.StockInsuficienteException;
 import com.cyberkiosco.cyberkiosco_springboot.service.CategoriaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.MarcaService;
 import com.cyberkiosco.cyberkiosco_springboot.service.ProductoService;
@@ -142,7 +144,8 @@ public class ProductosController {
             HttpSession session,
             Model model
         ) {
-        Producto prodContainer;
+        ProdFormContainer prodContainer;
+        boolean mantenerBorrador;
         List categoriasTodas = categoriaService.obtenerTodos();
         List marcasTodas = marcaService.obtenerTodos();
         String textoBtnSubmit, accionForm, nomProdContainer, urlRedireccionModifStock;
@@ -151,12 +154,18 @@ public class ProductosController {
         textoBtnSubmit = "Agregar Producto";
         nomProdContainer = "prodContainer";
         urlRedireccionModifStock = "/productos/seccion_crear_producto";
-        
+        mantenerBorrador = Boolean.TRUE.equals(model.getAttribute("mantenerBorrador"));
+        prodContainer = null;
 
-        if(!model.containsAttribute("prodContainer")) {
-            prodContainer = new Producto();
-        } else {
-            prodContainer = (Producto) model.getAttribute("prodContainer");
+        if(mantenerBorrador) {
+            Object attr = session.getAttribute("prodContainer");
+            if(attr instanceof ProdFormContainer form) {
+                prodContainer = form;
+            }
+        }
+
+        if(prodContainer == null) {
+            prodContainer = new ProdFormContainer();
         }
 
         model.addAttribute("prodContainer", prodContainer);
@@ -167,6 +176,7 @@ public class ProductosController {
         model.addAttribute("marcasTodas" ,marcasTodas);
         session.setAttribute("urlRedireccionModifStock", urlRedireccionModifStock);
         session.setAttribute("nomProdContainer", nomProdContainer);
+        session.setAttribute(nomProdContainer, prodContainer);
 
         
         return "crearModifProd"; 
@@ -175,9 +185,10 @@ public class ProductosController {
     
     @PostMapping("/productos/crear_producto")
     public String crearProducto (
-            @ModelAttribute("prodContainer") Producto prodContainer,
+            @ModelAttribute("prodContainer") ProdFormContainer prodContainer,
             @RequestParam(value="foto", required=false) MultipartFile imagen,
             RedirectAttributes redirectAttributes,
+            HttpSession session,
             Model model
         ) {
         String redireccion = "redirect:/productos";
@@ -193,7 +204,9 @@ public class ProductosController {
             }
             
             //remplazar el prodContainer usado por uno nuevo
-            model.addAttribute("prodContainer", new Producto());
+            model.addAttribute("prodContainer", new ProdFormContainer());
+            session.removeAttribute("nomProdContainer");
+            session.removeAttribute("urlRedireccionModifStock");
             
         } catch (IllegalArgumentException ile) {
             mensajeError = ile.getMessage();
@@ -209,6 +222,7 @@ public class ProductosController {
         if(mensajeError != null) {
             System.out.println("ERROR: " + mensajeError);
             redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
+            redirectAttributes.addFlashAttribute("mantenerBorrador", true);
             redireccion = "redirect:/productos/seccion_crear_producto";
         }
         
@@ -220,26 +234,63 @@ public class ProductosController {
     public String cambiarStockProdContainer (
             @RequestParam("accion-stock") AccionAritmetica accionStock,
             @RequestParam(value = "cantidad", required = false) Integer cantidadStock,
+            @RequestParam(value = "nombre", required = false) String nombre,
+            @RequestParam(value = "descripcion", required = false) String descripcion,
+            @RequestParam(value = "categoria", required = false) Long categoria,
+            @RequestParam(value = "marca", required = false) Long marca,
+            @RequestParam(value = "precio", required = false) Double precio,
             HttpSession session,
             RedirectAttributes redirectAttributes
         ) {
         String mensajeError, redireccion, nomProdContainer;
-        Producto prodContainer;
+        ProdFormContainer prodContainer;
+        Boolean productoExistenteEnBDD;
+        int nuevoStockDeProdDesdeBdd;
         
         mensajeError = null;
         redireccion = (String) session.getAttribute("urlRedireccionModifStock");
         
+        if(redireccion == null) {
+            redireccion = "/productos";
+        }
+        
         try {
             nomProdContainer = (String) session.getAttribute("nomProdContainer");
-            prodContainer = (Producto) session.getAttribute(nomProdContainer);
             
-            prodContainer.ejecutarAccionStock(accionStock, cantidadStock);
+            prodContainer = (nomProdContainer != null)
+                    ? (ProdFormContainer) session.getAttribute(nomProdContainer)
+                    : null;
+
+            if(prodContainer == null) {
+                throw new IllegalStateException("La sesion del formulario de producto expiro. Intente nuevamente.");
+            }
             
+            prodContainer.actualizarDatosFormulario(nombre, descripcion, categoria, marca, precio);
+            
+            productoExistenteEnBDD = 
+                    prodContainer.tieneId() &&
+                    this.productoService.existePorId(prodContainer.getId());
+            
+            //Verificar si el producto existe en la BDD para modificar el stock alla directamente
+            if(productoExistenteEnBDD) {
+                nuevoStockDeProdDesdeBdd = this.productoService.ejecutarAccionStockEnProductoYDevolverNuevoStock(
+                                    prodContainer.getId(),
+                                    accionStock,
+                                    cantidadStock
+                                );
+                
+                prodContainer.setStock(nuevoStockDeProdDesdeBdd);
+            } else {
+                prodContainer.ejecutarAccionStock(accionStock, cantidadStock);
+            }
+
             session.removeAttribute("nomProdContainer");
             session.removeAttribute("urlRedireccionModifStock");
             
         } catch (IllegalArgumentException ile) {
-            mensajeError = ile.getMessage();
+            mensajeError = ile.getMessage(); 
+        } catch (StockInsuficienteException sie) {
+            mensajeError = sie.getMessage();
         } catch (RuntimeException re) {
             mensajeError = re.getMessage();
         } catch (Exception e) {
@@ -250,6 +301,8 @@ public class ProductosController {
             System.out.println("ERROR: " + mensajeError);
             redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
         }
+
+        redirectAttributes.addFlashAttribute("mantenerBorrador", true);
         
         return "redirect:" + redireccion;
     }
@@ -262,9 +315,9 @@ public class ProductosController {
             Model model,
             RedirectAttributes redirectAttributes
         ) {
-        boolean esProdContainerCorrecto;
-        Producto prodModifContainer, producto;
-        int stockProdModifContainer;
+        boolean mantenerBorrador;
+        ProdFormContainer prodModifContainer;
+        Producto producto;
         List categoriasTodas = categoriaService.obtenerTodos();
         List marcasTodas = marcaService.obtenerTodos();
         String redireccion, textoBtnSubmit, accionForm, nomProdContainer, mensajeError, urlRedireccionModifStock;
@@ -277,6 +330,7 @@ public class ProductosController {
         redireccion = "redirect:/productos";
         nomProdContainer = "prodModifContainer";
         urlRedireccionModifStock = "/productos/seccion_modif_producto/" + id;
+        mantenerBorrador = Boolean.TRUE.equals(model.getAttribute("mantenerBorrador"));
         
         
         try {
@@ -286,22 +340,18 @@ public class ProductosController {
                 throw new ProductoNoExisteException("El producto con id:" + id + " no existe.");
             }
 
-            prodModifContainer = (Producto) session.getAttribute("prodModifContainer");
-            
-            if(prodModifContainer != null) {
-                esProdContainerCorrecto = this.productoService.esProdContainerDeProdCorrecto(producto, prodModifContainer);
-
-                //preservar el stock modificado
-                if(esProdContainerCorrecto) {
-                    stockProdModifContainer = prodModifContainer.getStock();
-                    prodModifContainer = producto;
-                    prodModifContainer.setStock(stockProdModifContainer);
-                } else {
-                    prodModifContainer = null;
+            if(mantenerBorrador) {
+                Object attr = session.getAttribute("prodModifContainer");
+                if(attr instanceof ProdFormContainer form && form.correspondeAProducto(id)) {
+                    prodModifContainer = form;
+                    //actualizar el stock por posibles cambios en la BDD
+                    prodModifContainer.setStock(producto.getStock());
                 }
             }
 
-            if(prodModifContainer == null) prodModifContainer = producto;
+            if(prodModifContainer == null) {
+                prodModifContainer = ProdFormContainer.desdeProducto(producto);
+            }
 
             model.addAttribute("prodModifContainer", prodModifContainer);
             model.addAttribute("accionForm", accionForm);
@@ -339,10 +389,11 @@ public class ProductosController {
     @PostMapping("/productos/producto_modificar/{id}")
     public String modificarProducto (
             @PathVariable Long id,
-            @ModelAttribute("prodModifContainer") Producto prodModifContainer,
+            @ModelAttribute("prodModifContainer") ProdFormContainer prodModifContainer,
             @RequestParam(value="foto", required=false) MultipartFile imagen,
             RedirectAttributes redirectAttributes,
-            HttpSession session
+            HttpSession session,
+            Model model
         ) {
         String redireccion = "redirect:/productos";
         String mensajeError = null;
@@ -350,12 +401,14 @@ public class ProductosController {
         try {
 
             if(imagen != null && !imagen.isEmpty()) {
-                this.productoService.modificarGuardarProductoConImg(prodModifContainer, imagen);
+                //this.productoService.modificarGuardarProductoConImg(prodModifContainer, id, imagen);
+                this.productoService.modificarGuardarProductoConImgConStockDeBDD(prodModifContainer, id, imagen);
             } else {
-                this.productoService.modificarGuardarProducto(prodModifContainer);
+                //this.productoService.modificarGuardarProducto(prodModifContainer, id);
+                this.productoService.modificarGuardarProductoConStockDeBDD(prodModifContainer, id);
             }
 
-            session.setAttribute("prodModifContainer", null);
+            model.addAttribute("prodModifContainer", new ProdFormContainer());
             session.removeAttribute("nomProdContainer");
             session.removeAttribute("urlRedireccionModifStock");
 
@@ -374,6 +427,7 @@ public class ProductosController {
         if(mensajeError != null) {
             System.out.println("ERROR: " + mensajeError);
             redirectAttributes.addFlashAttribute("mensajeError", mensajeError);
+            redirectAttributes.addFlashAttribute("mantenerBorrador", true);
             redireccion = "redirect:/productos/seccion_modif_producto/" + id;
         }
 
