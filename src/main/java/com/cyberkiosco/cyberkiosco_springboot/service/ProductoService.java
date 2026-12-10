@@ -4,8 +4,10 @@ package com.cyberkiosco.cyberkiosco_springboot.service;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Categoria;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Marca;
 import com.cyberkiosco.cyberkiosco_springboot.entity.Producto;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ManejadorImgs;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFiltro;
+import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.ProdFormContainer;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.Validacion;
 import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.ProductoNoExisteException;
 import com.cyberkiosco.cyberkiosco_springboot.repository.ProductoRepository;
@@ -333,6 +335,135 @@ public class ProductoService {
     public void modificarGuardarProductoConImg(Producto prodContainer, MultipartFile imagen) throws IOException {
         this.modificarGuardarProducto(prodContainer);
         this.cambiarImagenProducto(prodContainer.getId(), imagen);
+    }
+
+
+    public Producto construirProductoDesdeForm(ProdFormContainer form) {
+        Categoria categoria;
+        Producto prod;
+        Marca marca;
+
+        if(form == null) {
+            throw new IllegalArgumentException("El formulario de producto no puede ser null.");
+        }
+
+        if(form.getPrecio() == null) {
+            throw new IllegalArgumentException("El precio del producto no puede estar vacio.");
+        }
+
+        categoria = (form.getCategoria() != null)
+                ? this.categoriaService.encontrarPorId(form.getCategoria())
+                : null;
+        marca = (form.getMarca() != null)
+                ? this.marcaService.encontrarPorId(form.getMarca())
+                : null;
+
+        prod = this.crearProducto(
+                form.getNombre(),
+                form.getStock(),
+                form.getPrecio(),
+                form.getDescripcion(),
+                marca,
+                categoria
+            );
+        
+        return prod;
+    }
+
+
+    public Producto aplicarFormAProducto(ProdFormContainer form, Long id) {
+        Producto prod;
+        Categoria categoria;
+        Marca marca;
+
+        if(form == null) {
+            throw new IllegalArgumentException("El formulario de producto no puede ser null.");
+        }
+
+        if(id == null) {
+            throw new IllegalArgumentException("El id del producto a modificar no puede ser null.");
+        }
+
+        prod = this.encontrarPorId(id);
+        if(prod == null) {
+            throw new ProductoNoExisteException("El producto a modificar con id:" + id + " no existe.");
+        }
+
+        if(form.getPrecio() == null) {
+            throw new IllegalArgumentException("El precio del producto no puede estar vacio.");
+        }
+
+        categoria = (form.getCategoria() != null)
+                ? this.categoriaService.encontrarPorId(form.getCategoria())
+                : null;
+        
+        marca = (form.getMarca() != null)
+                ? this.marcaService.encontrarPorId(form.getMarca())
+                : null;
+
+        prod.setNombre(form.getNombre());
+        prod.setDescripcion(form.getDescripcion());
+        prod.setPrecio(form.getPrecio());
+        prod.setStock(form.getStock());
+        prod.setCategoria(categoria);
+        prod.setMarca(marca);
+
+        return prod;
+    }
+
+
+    public void crearGuardarProducto(ProdFormContainer form) {
+        Producto prod = this.construirProductoDesdeForm(form);
+        this.guardarProducto(prod);
+    }
+
+
+    public void crearGuardarProductoConImg(ProdFormContainer form, MultipartFile imagen) throws IOException {
+        Producto prod = this.construirProductoDesdeForm(form);
+        //para que lo devuelva con id asignada
+        prod = this.guardarDevolverProducto(prod);
+
+        this.cambiarImagenProducto(prod.getId(), imagen);
+    }
+
+
+    public void modificarGuardarProducto(ProdFormContainer form, Long id) {
+        Producto prod = this.aplicarFormAProducto(form, id);
+        this.guardarProducto(prod);
+    }
+
+
+    public void modificarGuardarProductoConImg(ProdFormContainer form, Long id, MultipartFile imagen) throws IOException {
+        this.modificarGuardarProducto(form, id);
+        this.cambiarImagenProducto(id, imagen);
+    }
+    
+            
+    public void modificarGuardarProductoConStockDeBDD(ProdFormContainer form, Long id) {
+        Producto prod;
+        
+        if(id == null) 
+            throw new IllegalArgumentException("El id del producto es null.");
+       
+        prod = this.encontrarPorId(id);
+        
+        if(prod == null) 
+            throw new IllegalArgumentException("No existe producto con ese id.");
+        
+        form.setStock(prod.getStock());
+        
+        this.modificarGuardarProducto(form, id);
+    }
+    
+    
+    public void modificarGuardarProductoConImgConStockDeBDD(
+            ProdFormContainer form, 
+            Long id, 
+            MultipartFile imagen
+    ) throws IOException {
+        
+        this.modificarGuardarProductoConStockDeBDD(form, id);
+        this.cambiarImagenProducto(id, imagen);
     }
     
     
