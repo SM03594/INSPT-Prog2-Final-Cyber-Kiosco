@@ -1,9 +1,7 @@
 
 package com.cyberkiosco.cyberkiosco_springboot.entity;
 
-import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.AccionAritmetica;
 import com.cyberkiosco.cyberkiosco_springboot.entity.auxiliar.Validacion;
-import com.cyberkiosco.cyberkiosco_springboot.entity.exceptions.StockInsuficienteException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -15,6 +13,7 @@ import java.util.Objects;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import com.cyberkiosco.cyberkiosco_springboot.entity.interfaces.GestionStock;
 
 
 
@@ -22,7 +21,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor 
 @AllArgsConstructor
-public class Producto {
+public class Producto implements GestionStock {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -52,46 +51,12 @@ public class Producto {
     }
     
     
-    public void restarStock (int cantidad) {
-        int stockRestante;
-        
-        if (cantidad <= 0) {
-            throw new IllegalArgumentException("La cantidad a restar al stock debe ser mayor a cero.");
-        } else {
-            stockRestante = this.stock - cantidad;
-            
-            if(stockRestante < 0) {
-                throw new StockInsuficienteException("No se puede restar una cantidad mayor al stock de la que este tiene.");
-            }
-        }
-        
-        this.stock = stockRestante;
-    }
-    
-    
-    public void agregarStock (int cantidad) {
-        if (cantidad <= 0) {
-            throw new IllegalArgumentException("La cantidad a sumar al stock debe ser mayor a cero.");
-        }
-        this.stock += cantidad;
-    }
-    
-    
+    @Override
     public void setStock (int stock) {
         if (stock < 0) {
             throw new IllegalArgumentException("El stock no puede ser menor a cero.");
         }
         this.stock = stock;
-    }
-    
-    public void ejecutarAccionStock (AccionAritmetica accionStock, Integer stock) {
-        if(stock == null) throw new IllegalArgumentException("El stock a " + accionStock.name() + " es null.");
-        
-        switch(accionStock) {
-            case AccionAritmetica.SUMAR -> this.agregarStock(stock);
-            case AccionAritmetica.RESTAR -> this.restarStock(stock);
-            default -> throw new IllegalArgumentException("Esa accion no existe.");
-        }
     }
     
     
