@@ -148,6 +148,20 @@ public class Producto implements GestionStock {
         }
         return Objects.equals(this.categoria, other.categoria);
     }
+
+    @Override
+    public int hashCode() {
+        int hash = 7;
+        hash = 53 * hash + Objects.hashCode(this.id);
+        hash = 53 * hash + Objects.hashCode(this.nombre);
+        hash = 53 * hash + this.stock;
+        hash = 53 * hash + (int) (Double.doubleToLongBits(this.precio) ^ (Double.doubleToLongBits(this.precio) >>> 32));
+        hash = 53 * hash + Objects.hashCode(this.imagen);
+        hash = 53 * hash + Objects.hashCode(this.descripcion);
+        hash = 53 * hash + Objects.hashCode(this.marca);
+        hash = 53 * hash + Objects.hashCode(this.categoria);
+        return hash;
+    }
     
     
 }

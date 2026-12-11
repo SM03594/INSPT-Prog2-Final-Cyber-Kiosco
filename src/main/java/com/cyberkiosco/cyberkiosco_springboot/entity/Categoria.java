@@ -58,6 +58,14 @@ public class Categoria {
     }
 
     @Override
+    public int hashCode() {
+        int hash = 7;
+        hash = 83 * hash + Objects.hashCode(this.id);
+        hash = 83 * hash + Objects.hashCode(this.nombre);
+        return hash;
+    }
+
+    @Override
     public String toString() {
         return "Categoria{" + "id=" + id + ", nombre=" + nombre + '}';
     }

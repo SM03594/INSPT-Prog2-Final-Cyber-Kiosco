@@ -99,4 +99,14 @@ public class Carrito {
         return Objects.equals(this.usuario, other.usuario);
     }
 
+    @Override
+    public int hashCode() {
+        int hash = 3;
+        hash = 97 * hash + Objects.hashCode(this.id);
+        hash = 97 * hash + (int) (Double.doubleToLongBits(this.precioTotal) ^ (Double.doubleToLongBits(this.precioTotal) >>> 32));
+        hash = 97 * hash + Objects.hashCode(this.fechaCompra);
+        hash = 97 * hash + Objects.hashCode(this.usuario);
+        return hash;
+    }
+
 }

@@ -96,6 +96,17 @@ public class CarritoProducto {
         }
         return Objects.equals(this.producto, other.producto);
     }
+
+    @Override
+    public int hashCode() {
+        int hash = 3;
+        hash = 31 * hash + Objects.hashCode(this.id);
+        hash = 31 * hash + Objects.hashCode(this.carrito);
+        hash = 31 * hash + Objects.hashCode(this.producto);
+        hash = 31 * hash + this.cantidad_producto;
+        hash = 31 * hash + (int) (Double.doubleToLongBits(this.precio_producto) ^ (Double.doubleToLongBits(this.precio_producto) >>> 32));
+        return hash;
+    }
     
     
     public double getPrecioTotal() {

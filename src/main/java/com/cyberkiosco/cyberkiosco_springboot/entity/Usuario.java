@@ -112,6 +112,11 @@ public class Usuario {
         this.fondos = fondosRestantes;
     }
     
+    
+    public double getFondosRedondeados() {
+        return Math.floor(this.getFondos() * 100) / 100;
+    }
+    
 
     @Override
     public boolean equals(Object obj) {
@@ -146,7 +151,17 @@ public class Usuario {
         return Objects.equals(this.rol, other.rol);
     }
 
-    public double getFondosRedondeados() {
-        return Math.floor(this.getFondos() * 100) / 100;
+    @Override
+    public int hashCode() {
+        int hash = 7;
+        hash = 67 * hash + Objects.hashCode(this.id);
+        hash = 67 * hash + Objects.hashCode(this.rol);
+        hash = 67 * hash + Objects.hashCode(this.nombre);
+        hash = 67 * hash + Objects.hashCode(this.apellido);
+        hash = 67 * hash + Objects.hashCode(this.mail);
+        hash = 67 * hash + Objects.hashCode(this.password);
+        hash = 67 * hash + (int) (Double.doubleToLongBits(this.fondos) ^ (Double.doubleToLongBits(this.fondos) >>> 32));
+        return hash;
     }
+
 }

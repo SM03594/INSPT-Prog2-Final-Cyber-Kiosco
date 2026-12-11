@@ -75,6 +75,16 @@ public class Perfil {
         }
         return Objects.equals(this.usuario, other.usuario);
     }
+
+    @Override
+    public int hashCode() {
+        int hash = 5;
+        hash = 29 * hash + Objects.hashCode(this.id);
+        hash = 29 * hash + Objects.hashCode(this.nombre);
+        hash = 29 * hash + Objects.hashCode(this.foto);
+        hash = 29 * hash + Objects.hashCode(this.usuario);
+        return hash;
+    }
     
     
 }

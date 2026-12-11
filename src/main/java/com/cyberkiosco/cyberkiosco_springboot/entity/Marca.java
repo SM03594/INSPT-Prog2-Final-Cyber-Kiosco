@@ -58,6 +58,14 @@ public class Marca {
     }
 
     @Override
+    public int hashCode() {
+        int hash = 3;
+        hash = 23 * hash + Objects.hashCode(this.id);
+        hash = 23 * hash + Objects.hashCode(this.nombre);
+        return hash;
+    }
+
+    @Override
     public String toString() {
         return "Marca{" + "id=" + id + ", nombre=" + nombre + '}';
     }
