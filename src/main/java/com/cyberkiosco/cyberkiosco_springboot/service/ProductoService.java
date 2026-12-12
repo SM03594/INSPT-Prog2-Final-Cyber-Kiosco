@@ -467,7 +467,7 @@ public class ProductoService {
     }
     
     
-        public int ejecutarAccionStockEnProductoYDevolverNuevoStock(Long id, AccionAritmetica accion, int cantidad) {
+    public int ejecutarAccionStockEnProductoYDevolverNuevoStock(Long id, AccionAritmetica accion, Integer cantidad) {
         Producto prod;
         
         if(id == null) {
