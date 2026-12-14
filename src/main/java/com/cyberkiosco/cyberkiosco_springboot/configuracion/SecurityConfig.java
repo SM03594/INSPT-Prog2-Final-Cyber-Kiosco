@@ -14,6 +14,25 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    private static final String ROL_ADMIN = "ADMINISTRADOR";
+
+    private static final String[] RUTAS_PUBLICAS = {
+        "/usuario/**",
+        "/contacto",
+        "/error",
+        "/css/**",
+        "/js/**",
+        "/images/**"
+    };
+
+    private static final String[] RUTAS_ADMIN = {
+        "/productos/seccion_crear_producto",
+        "/productos/crear_producto",
+        "/productos/cambiarStockProdContainer",
+        "/productos/seccion_modif_producto/**",
+        "/productos/producto_modificar/**"
+    };
     
     @Autowired
     private LoginSuccessHandler loginSuccessHandler;
@@ -23,35 +42,29 @@ public class SecurityConfig {
     
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity httpSec) throws Exception {
-        httpSec
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    "/usuario/**",
-                    "/contacto",
-                    "/error",
-                    "/css/**",
-                    "/js/**",
-                    "/images/**"
-                ).permitAll()
-                .requestMatchers(
-                    "/productos/seccion_crear_producto",
-                    "/productos/crear_producto",
-                    "/productos/cambiarStockProdContainer",
-                    "/productos/seccion_modif_producto/**",
-                    "/productos/producto_modificar/**"
-                ).hasRole("ADMINISTRADOR")
-                .anyRequest().authenticated()
-            )
-            .formLogin(form -> form
-                .loginPage("/usuario/login")
-                .loginProcessingUrl("/usuario/login/credenciales") // a donde hace POST el form
-                .usernameParameter("mail")
-                .passwordParameter("password")
-                .successHandler(loginSuccessHandler)
-                .failureHandler(loginFailureHandler)
-            );
+        this.configurarAutorizacion(httpSec);
+        this.configurarLogin(httpSec);
 
         return httpSec.build();
+    }
+
+    private void configurarAutorizacion(HttpSecurity httpSec) throws Exception {
+        httpSec.authorizeHttpRequests(auth -> {
+            auth.requestMatchers(RUTAS_PUBLICAS).permitAll();
+            auth.requestMatchers(RUTAS_ADMIN).hasRole(ROL_ADMIN);
+            auth.anyRequest().authenticated();
+        });
+    }
+
+    private void configurarLogin(HttpSecurity httpSec) throws Exception {
+        httpSec.formLogin(form -> {
+            form.loginPage("/usuario/login");
+            form.loginProcessingUrl("/usuario/login/credenciales"); // a donde hace POST el form
+            form.usernameParameter("mail");
+            form.passwordParameter("password");
+            form.successHandler(loginSuccessHandler);
+            form.failureHandler(loginFailureHandler);
+        });
     }
     
 }
