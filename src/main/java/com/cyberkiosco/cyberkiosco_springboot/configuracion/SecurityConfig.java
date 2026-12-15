@@ -31,7 +31,8 @@ public class SecurityConfig {
         "/productos/crear_producto",
         "/productos/cambiarStockProdContainer",
         "/productos/seccion_modif_producto/**",
-        "/productos/producto_modificar/**"
+        "/productos/producto_modificar/**",
+        "/carrito/lista_compras/vista-admin"
     };
     
     @Autowired

@@ -101,4 +101,9 @@ public class CarritoService {
     public Carrito obtenerCarritoPorUsuarioYCarrito(Long id, Usuario usuario){
         return carritoRepository.findByIdAndUsuario(id, usuario).orElse(null);
     }
+    
+    public List<Carrito> obtenerTodosLosCarritosComprados() {
+        return carritoRepository.findAllByFechaCompraIsNotNull();
+    }
+    
 }

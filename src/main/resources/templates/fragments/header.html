@@ -13,9 +13,21 @@
                     Agregar Producto
                 </a>
             </li>
+            
             <li><a href="/carrito">Carrito</a></li>
+            
+            <li
+                th:if="${session.usrEsAdmin}"
+                >
+                <a href="/carrito/lista_compras/vista-admin">
+                    Vista Compras
+                </a>
+            </li>
+            
             <li><a href="/carrito/lista_compras">Mis Compras</a></li>
+            
             <li><a href="/mi_cuenta">Mi Cuenta</a></li>
+            
             <li><a href="/contacto">Contacto</a></li>
             
         </ul>

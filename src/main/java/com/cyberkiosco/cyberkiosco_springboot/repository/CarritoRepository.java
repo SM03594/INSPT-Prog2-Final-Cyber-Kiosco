@@ -11,11 +11,14 @@ import org.springframework.stereotype.Repository;
 
 
 @Repository
-public interface CarritoRepository extends JpaRepository<Carrito, Long> {
+public interface CarritoRepository extends 
+        JpaRepository<Carrito, Long>        
+{
     List<Carrito> findByUsuario(Usuario usuario);
     
     //para obtener carritos abiertos y no cerrados
     List<Carrito> findAllByUsuarioAndFechaCompraIsNull(Usuario usuario);
     List<Carrito> findAllByUsuarioAndFechaCompraIsNotNull(Usuario usuario);
     Optional<Carrito> findByIdAndUsuario(Long id, Usuario usuario);
+    List<Carrito> findAllByFechaCompraIsNotNull();
 }

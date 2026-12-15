@@ -183,6 +183,16 @@ public class CarritoController {
         
         return "lista_carrito";
     }
+    
+    
+    @GetMapping("/carrito/lista_compras/vista-admin")
+    public String listadoComprasAdmin(Model model, HttpSession sesion) {
+        List<Carrito> compras = carritoService.obtenerTodosLosCarritosComprados();
+        
+        model.addAttribute("compras", compras);
+        
+        return "lista_carrito";
+    }
 
     
     @GetMapping("/carrito/detalle_compra/{id}")
