@@ -12,7 +12,9 @@ public class ProdFiltro {
     private String nombre;
     private List<Long> categorias;
     private List<Long> marcas;
+    private boolean ocultarSinStock = true;
     
+    /*
     public boolean estaVacio() {
         boolean nombreVacio = (this.nombre == null) || this.nombre.isBlank();
         boolean categoriasVacio = (this.categorias == null) || this.categorias.isEmpty();
@@ -20,5 +22,11 @@ public class ProdFiltro {
         
         return nombreVacio && categoriasVacio && marcasVacio;
     }
+    */
+
+    public boolean getOcultarSinStock() {
+        return this.ocultarSinStock;
+    }
+    
     
 }
