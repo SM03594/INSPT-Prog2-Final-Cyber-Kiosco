@@ -10,5 +10,10 @@
     <div th:replace="fragments/drop-down-mult :: drop-down-mult(${categoriasTodas}, 'categorias')"></div>
     
     <div th:replace="fragments/drop-down-mult :: drop-down-mult(${marcasTodas}, 'marcas')"></div>
+
+    <label class="filtro-checkbox">
+        <input type="checkbox" th:field="*{ocultarSinStock}">
+        <span>Ocultar sin stock</span>
+    </label>
     
 </form>

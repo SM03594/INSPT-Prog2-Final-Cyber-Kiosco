@@ -67,11 +67,7 @@ public class ProductosController {
         List categoriasTodas = categoriaService.obtenerTodos();
         List marcasTodas = marcaService.obtenerTodos();
         
-        if(prodFiltro.estaVacio()) { //si no hay filtro de productos para busqueda
-            paginaProductos = productoService.obtenerTodosLosProductos(pageable);
-        } else {
-            paginaProductos = productoService.findByProdFiltro(prodFiltro, pageable);
-        }
+        paginaProductos = productoService.findByProdFiltro(prodFiltro, pageable);
         
         // para que se usen en los drop-down-mult
         model.addAttribute("categoriasTodas" ,categoriasTodas);

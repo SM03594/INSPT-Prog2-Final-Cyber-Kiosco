@@ -433,6 +433,43 @@ footer p {
     transform: rotate(180deg);
 }
 
+.filtro-checkbox {
+    height: 44px;
+    padding: 0 0.9rem;
+    border: 1.5px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-sm);
+    background-color: var(--color-superficie);
+    color: var(--color-terciario);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    white-space: nowrap;
+    user-select: none;
+    transition: border-color var(--transicion), background-color var(--transicion);
+}
+
+.filtro-checkbox:hover {
+    background-color: var(--color-superficie-hover);
+    border-color: var(--color-acento);
+}
+
+.filtro-checkbox:has(input:checked) {
+    background-color: var(--color-superficie-hover);
+    border-color: var(--color-acento);
+}
+
+.filtro-checkbox input[type="checkbox"] {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    cursor: pointer;
+    accent-color: var(--color-acento);
+}
+
 /* ==========================================================================
    Grilla y Tarjetas de Productos (Catálogo)
    ========================================================================== */
@@ -1555,7 +1592,8 @@ li.carrito_items p {
     }
 
     .search-bar,
-    .drop-down-mult {
+    .drop-down-mult,
+    .filtro-checkbox {
         width: 100%;
         max-width: 100%;
         flex: none;
