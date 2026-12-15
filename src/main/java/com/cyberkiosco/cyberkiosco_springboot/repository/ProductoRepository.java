@@ -17,8 +17,10 @@ import org.springframework.stereotype.Repository;
 
 
 @Repository
-public interface ProductoRepository extends JpaRepository<Producto, Long>,
-        JpaSpecificationExecutor<Producto> {
+public interface ProductoRepository extends 
+        JpaRepository<Producto, Long>,
+        JpaSpecificationExecutor<Producto> 
+{
     
     Page<Producto> findByMarca(Marca marca, Pageable pageable);
     List<Producto> findByMarca(Marca marca);
@@ -37,11 +39,9 @@ public interface ProductoRepository extends JpaRepository<Producto, Long>,
     */
     
     public static Specification<Producto> specNombre(String nombre) {
-        
-        System.out.println("######\n" + nombre + "\n######");
-        
         return (root, query, builder) -> 
-                builder.like(builder.lower(root.get("nombre")),
+                builder.like(
+                        builder.lower(root.get("nombre")),
                         "%" + nombre.toLowerCase().trim() + "%");
     }
     
@@ -57,6 +57,11 @@ public interface ProductoRepository extends JpaRepository<Producto, Long>,
                 root.join("marca").get("id").in(marcas);
     }
     
+    
+    public static Specification<Producto> specStockMayorACero() {
+        return (root, query, builder) ->
+                builder.greaterThan(root.get("stock"), 0);
+    }
     
     public static Specification<Producto> specProdFiltro(ProdFiltro filtro) {
         
@@ -76,7 +81,12 @@ public interface ProductoRepository extends JpaRepository<Producto, Long>,
         if (filtro.getMarcas() != null && !filtro.getMarcas().isEmpty()) {
             spec = spec.and(specMarcas(filtro.getMarcas()));
         }
+        
+        if(filtro.getOcultarSinStock()) {
+            spec = spec.and(specStockMayorACero());
+        }
 
+        
         return spec;
     }
     
